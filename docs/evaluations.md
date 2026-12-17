@@ -2,7 +2,7 @@
 
 `scripts/validate_repository.py` 只检查评测数据集结构，不执行模型评测。以下命令需要本机安装并登录 Codex CLI，会发起模型调用，因此不纳入无凭据的 GitHub Actions。
 
-学习地图的 `npm run test:dom` 在 CI 中验证切换、勾选、进度和保存状态；jsdom 不进行真实布局和视觉渲染，不能代替浏览器截图检查。
+学习地图的 `npm run test:dom` 在 CI 中验证切换、勾选、进度和保存状态。CI 还会配置 Chrome 和 Playwright，在 Python 测试中验证真实浏览器布局与导出。
 
 ## 可复现的本地测试
 

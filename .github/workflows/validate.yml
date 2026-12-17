@@ -26,8 +26,16 @@ jobs:
       - name: Compile Python helpers
         run: python3 -m compileall -q scripts */scripts
 
-      - name: Install image and package validation dependencies
-        run: python3 -m pip install --disable-pip-version-check -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7"
+      - name: Install validation dependencies and configure Chrome
+        run: |
+          python3 -m pip install --disable-pip-version-check -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7" "playwright>=1.50,<2"
+          chrome="$(command -v google-chrome)"
+          "$chrome" --version
+          echo "CHROME_BIN=$chrome" >> "$GITHUB_ENV"
+          if [ -z "$(fc-list :lang=zh)" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
 
       - name: Test helpers
         run: python3 -m unittest discover -s tests -v

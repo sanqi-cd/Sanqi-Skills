@@ -82,7 +82,7 @@ npm run test:dom
 python3 scripts/validate_repository.py
 ```
 
-CI 会运行学习地图的 DOM 交互测试，但它不验证真实浏览器视觉排版；评测数据结构之外的模型输出评测和真实客户端触发也不在 CI 中。运行方法与边界见 [评测说明](./docs/evaluations.md)。质量门槛与贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+CI 会运行 DOM 交互测试，并用 Chrome 检查示例排版溢出、学习进度迁移和图文导出。模型输出评测与真实客户端触发另行验证。运行方法与边界见 [评测说明](./docs/evaluations.md)。质量门槛与贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
 [逐项优化方案与验收记录](./docs/skill-optimization-plan.md)
 

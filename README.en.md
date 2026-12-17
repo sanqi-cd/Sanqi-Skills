@@ -82,7 +82,7 @@ npm run test:dom
 python3 scripts/validate_repository.py
 ```
 
-CI tests growth map DOM interactions, but not visual layout in a real browser. It checks eval dataset structure; it does not run model outputs or verify actual client activation. See the [evaluation guide](./docs/evaluations.md) for the optional model-backed workflow and its limits, and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution rules.
+CI tests DOM interactions and uses Chrome to check layout overflow, progress transfers and carousel exports. Model output grading and client activation are separate checks. See the [evaluation guide](./docs/evaluations.md) for the optional model-backed workflow and its limits, and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution rules.
 
 [Optimization plan and verification results (Chinese)](./docs/skill-optimization-plan.md)
 
