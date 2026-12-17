@@ -12,6 +12,10 @@
     {"prompt": "生成一个短视频脚本。", "should_trigger": false, "reason": "Video script request."},
     {"prompt": "给我十个小红书选题，不用做图。", "should_trigger": false, "reason": "Topic ideation only."},
     {"prompt": "把图片压缩到 1MB。", "should_trigger": false, "reason": "Image utility operation."},
-    {"prompt": "帮我分析这个账号的数据。", "should_trigger": false, "reason": "Analytics request rather than content production."}
+    {"prompt": "帮我分析这个账号的数据。", "should_trigger": false, "reason": "Analytics request rather than content production."},
+    {"prompt": "用这份稿子做 6 张小红书文字卡，先给我 HTML 预览。", "should_trigger": true, "reason": "Explicit carousel preview."},
+    {"prompt": "Make six Chinese RedNote cards from my tutorial and export PNGs.", "should_trigger": true, "reason": "PNG carousel production."},
+    {"prompt": "我已经有八张小红书卡片，只帮我校对正文错别字。", "should_trigger": false, "reason": "Proofreading only."},
+    {"prompt": "Turn this product review into a single landscape website banner.", "should_trigger": false, "reason": "Different visual format."}
   ]
 }

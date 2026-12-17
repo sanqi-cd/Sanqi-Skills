@@ -18,19 +18,183 @@ button,input{font:inherit}.shell{width:min(1120px,calc(100% - 32px));margin:0 au
 .method-list{display:flex;flex-wrap:wrap;gap:8px}.method{padding:7px 11px;background:#edf3ef;border:1px solid #c8d8ce}.review-toggle{border:0;background:var(--blue);color:#fff;padding:10px 14px;cursor:pointer}.review{display:none;margin-top:14px}.review.open{display:block}.review li{margin:8px 0}ul{padding-left:20px}
 @media(max-width:760px){.shell{width:min(100% - 22px,1120px);padding-top:18px}.hero,.two-col{grid-template-columns:1fr}.states{grid-template-columns:1fr 1fr}.state{border-left:0;border-top:1px solid var(--line)}.stage-detail{grid-template-columns:1fr}.evidence,.deliverables{grid-template-columns:1fr}.hero h1{font-size:36px}}
 @media print{body{background:#fff}.shell{width:100%;padding:0}.panel{break-inside:avoid}.stage-tabs,.phase-tabs{overflow:visible}.review{display:block}}
+
+body{overflow-wrap:anywhere}.next{display:flex;gap:12px;align-items:center;margin-top:12px}.next button{flex:none;color:white;background:var(--green);border:0;padding:8px 16px;cursor:pointer}.next button:disabled{background:var(--muted);cursor:default}
+#effort,#storageStatus{color:#52615a;font-size:14px}.stage-tabs,.phase-tabs{flex-wrap:wrap}.stage-tab,.phase-tab{max-width:100%;white-space:normal}.task{cursor:pointer}.task input{flex-shrink:0}
+@media(max-width:480px){.section,.hero-main,.stage-detail,.win,.state{padding:16px}.states{grid-template-columns:1fr}.hero h1{font-size:30px}.progress-copy{min-width:auto}}
+.backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.backup button{font-size:14px;color:var(--green);border:1px solid var(--green);background:white;padding:7px 12px;cursor:pointer}
+.backup small{color:#52615a}#backupStatus:not(:empty){display:block;margin-top:6px}
+@media print{.backup,#backupStatus,#storageStatus{display:none}}
 </style>
 </head>
 <body><main class="shell" id="app"></main>
-<script id="learning-plan-data" type="application/json">{"schema_version": 2, "total_days": 56, "title": "8周从运营表格到独立数据分析项目", "learner": "熟悉 Excel、零编程基础的运营专员", "start_state": "能制作常规报表，但依赖手工清洗和经验判断", "goal_state": "能用 SQL 与 Python 完成清洗、分析和可解释的业务汇报", "time_budget": "工作日每天 1 小时，周末 3 小时，共 8 周", "methodologies": ["项目制学习", "刻意练习", "检索练习", "案例复盘"], "diagnosis": ["已有 Excel 报表经验，能从熟悉的业务问题进入", "缺口在可复算的指标定义、SQL 查询与 Python 自动清洗", "工作日每天 1 小时、周末 3 小时，适合按周交付小成果", "用可重跑脚本和业务同事评审检验能力，不用刷题数量替代项目成果"], "knowledge_tree": ["指标口径与业务问题", "SQL 查询与数据模型", "Python 数据清洗", "探索性分析", "可视化与结论表达"], "task_tree": ["定义业务问题", "抽取并检查数据", "清洗异常数据", "完成指标分析", "制作汇报并接受反馈"], "phases": [{"id": "metrics", "title": "从业务问题到指标", "duration": "第 1 周", "ability": "把模糊运营问题改写为可计算的指标和假设", "tasks": ["拆解一个真实业务问题", "建立指标字典", "画出数据来源与口径关系"], "deliverable": "业务问题树与指标字典", "pass_criteria": "同事能根据定义复算三个核心指标"}, {"id": "sql", "title": "用SQL拿到可信数据", "duration": "第 2-3 周", "ability": "独立完成筛选、聚合、关联和分组分析", "tasks": ["完成 30 道递进查询练习", "复现一张运营周报", "为查询增加空值与重复检查"], "deliverable": "可复用 SQL 查询集与数据质量清单", "pass_criteria": "换一份同结构数据仍能正确生成周报"}, {"id": "python", "title": "用Python清洗和探索", "duration": "第 4-5 周", "ability": "使用 pandas 完成合并、清洗、统计和异常定位", "tasks": ["读取并合并三份表格", "处理缺失值和异常值", "输出探索性分析图表"], "deliverable": "可重复运行的数据清洗与探索脚本", "pass_criteria": "从原始文件到分析表可一键重跑且无手工修改"}, {"id": "project", "title": "完成业务分析项目", "duration": "第 6-8 周", "ability": "把分析结果转化为有边界、可行动的业务建议", "tasks": ["选择一个留存或转化问题", "完成分析、可视化和结论", "邀请一位业务同事评审并修改"], "deliverable": "完整分析项目、汇报稿与复盘记录", "pass_criteria": "10 分钟内讲清问题、证据、限制和下一步行动"}], "action_groups": [{"label": "第 1 周", "start_day": 1, "end_day": 7, "tasks": [{"title": "拆解一个真实业务问题", "minutes": 60, "output": "问题树和 3 个核心指标", "check": "业务同事能复述指标含义"}, {"title": "建立指标字典", "minutes": 60, "output": "指标口径与数据来源表", "check": "他人可按定义复算"}]}, {"label": "第 2 周", "start_day": 8, "end_day": 14, "tasks": [{"title": "练习筛选和聚合查询", "minutes": 60, "output": "15 道 SQL 查询", "check": "结果与手工抽样一致"}, {"title": "复现基础周报", "minutes": 60, "output": "周报查询初版", "check": "指标口径与原报表一致"}]}, {"label": "第 3 周", "start_day": 15, "end_day": 21, "tasks": [{"title": "练习关联与分组", "minutes": 60, "output": "15 道递进查询", "check": "解释连接键和重复行来源"}, {"title": "补充数据质量检查", "minutes": 60, "output": "可复用 SQL 查询集", "check": "空值和重复值均有检查结果"}]}, {"label": "第 4 周", "start_day": 22, "end_day": 28, "tasks": [{"title": "用 Python 读取并合并表格", "minutes": 60, "output": "可重跑的读取脚本", "check": "三份原始表格可一键合并"}, {"title": "处理缺失值", "minutes": 60, "output": "清洗规则记录", "check": "每条规则说明业务理由"}]}, {"label": "第 5 周", "start_day": 29, "end_day": 35, "tasks": [{"title": "定位异常并探索数据", "minutes": 60, "output": "异常记录和探索图表", "check": "图表标注数据口径"}, {"title": "整理清洗脚本", "minutes": 60, "output": "从原始文件到分析表的脚本", "check": "无需手工修改即可重跑"}]}, {"label": "第 6 周", "start_day": 36, "end_day": 42, "tasks": [{"title": "选择留存或转化问题", "minutes": 60, "output": "项目问题和假设清单", "check": "假设可由现有数据验证"}, {"title": "形成第一版分析", "minutes": 60, "output": "指标表与图表", "check": "每张图对应一个问题"}]}, {"label": "第 7 周", "start_day": 43, "end_day": 49, "tasks": [{"title": "撰写分析结论", "minutes": 60, "output": "业务分析报告初稿", "check": "区分事实、推断和局限"}, {"title": "制作十分钟汇报", "minutes": 60, "output": "汇报稿", "check": "包含问题、证据、限制和行动"}]}, {"label": "第 8 周", "start_day": 50, "end_day": 56, "tasks": [{"title": "邀请业务同事评审", "minutes": 60, "output": "反馈记录", "check": "至少记录 3 条具体反馈"}, {"title": "修改并复盘项目", "minutes": 60, "output": "最终报告、脚本和复盘", "check": "他人可根据说明复跑分析"}]}], "final_deliverables": ["业务问题树", "指标字典", "SQL 查询集", "Python 清洗脚本", "分析项目报告", "作品复盘"], "toolbelt": ["现有运营报表和字段说明", "SQLite 或同类 SQL 环境", "Python 与 pandas", "版本管理工具", "业务同事评审反馈"], "validation_standards": ["三个核心指标可由同事按字典复算", "SQL 周报在同结构新数据上仍可正确运行", "清洗脚本从原始文件到分析表可一键重跑", "十分钟内讲清项目问题、证据、局限和建议"], "today_win": "选一张正在使用的运营报表，为三个指标补上定义、时间窗口和数据来源", "review_questions": {"daily": "今天哪一步无法复现，缺少的是数据、规则还是环境说明？", "weekly": "本周交付物能否让同事独立复算或复跑，下一周先修哪处断点？"}, "review_rules": ["练习卡住 30 分钟先缩小数据集再定位问题", "每周随机重做两道旧题进行检索练习", "脚本只能在本人电脑运行时补充环境和输入说明", "结论无法落到业务动作时回到原始问题重新拆解"]}</script>
+<script id="learning-plan-data" type="application/json">{"schema_version": 2, "total_days": 56, "title": "8周从运营表格到独立数据分析项目", "learner": "熟悉 Excel、零编程基础的运营专员", "start_state": "能制作常规报表，但依赖手工清洗和经验判断", "goal_state": "能用 SQL 与 Python 完成清洗、分析和可解释的业务汇报", "time_budget": "工作日每天 1 小时，周末共 3 小时，共 8 周", "methodologies": ["项目制学习", "刻意练习", "检索练习", "案例复盘"], "diagnosis": ["已有 Excel 报表经验，能从熟悉的业务问题进入", "缺口在可复算的指标定义、SQL 查询与 Python 自动清洗", "工作日每天 1 小时、周末共 3 小时，适合按周交付小成果", "用可重跑脚本和业务同事评审检验能力，不用刷题数量替代项目成果"], "knowledge_tree": ["指标口径与业务问题", "SQL 查询与数据模型", "Python 数据清洗", "探索性分析", "可视化与结论表达"], "task_tree": ["定义业务问题", "抽取并检查数据", "清洗异常数据", "完成指标分析", "制作汇报并接受反馈"], "phases": [{"id": "metrics", "title": "从业务问题到指标", "duration": "第 1 周", "ability": "把模糊运营问题改写为可计算的指标和假设", "tasks": ["拆解一个真实业务问题", "建立指标字典", "画出数据来源与口径关系"], "deliverable": "业务问题树与指标字典", "pass_criteria": "同事能根据定义复算三个核心指标"}, {"id": "sql", "title": "用SQL拿到可信数据", "duration": "第 2-3 周", "ability": "独立完成筛选、聚合、关联和分组分析", "tasks": ["完成 30 道递进查询练习", "复现一张运营周报", "为查询增加空值与重复检查"], "deliverable": "可复用 SQL 查询集与数据质量清单", "pass_criteria": "换一份同结构数据仍能正确生成周报"}, {"id": "python", "title": "用Python清洗和探索", "duration": "第 4-5 周", "ability": "使用 pandas 完成合并、清洗、统计和异常定位", "tasks": ["读取并合并三份表格", "处理缺失值和异常值", "输出探索性分析图表"], "deliverable": "可重复运行的数据清洗与探索脚本", "pass_criteria": "从原始文件到分析表可一键重跑且无手工修改"}, {"id": "project", "title": "完成业务分析项目", "duration": "第 6-8 周", "ability": "把分析结果转化为有边界、可行动的业务建议", "tasks": ["选择一个留存或转化问题", "完成分析、可视化和结论", "邀请一位业务同事评审并修改"], "deliverable": "完整分析项目、汇报稿与复盘记录", "pass_criteria": "10 分钟内讲清问题、证据、限制和下一步行动"}], "action_groups": [{"label": "第 1 周", "start_day": 1, "end_day": 7, "phase_id": "metrics", "budget_minutes": 480, "tasks": [{"title": "拆解一个真实业务问题", "minutes": 60, "output": "问题树和 3 个核心指标", "check": "业务同事能复述指标含义"}, {"title": "建立指标字典", "minutes": 60, "output": "指标口径与数据来源表", "check": "他人可按定义复算"}]}, {"label": "第 2 周", "start_day": 8, "end_day": 14, "phase_id": "sql", "budget_minutes": 480, "tasks": [{"title": "分三次练习筛选和聚合查询", "minutes": 180, "output": "15 道 SQL 查询", "check": "结果与手工抽样一致"}, {"title": "复现基础周报", "minutes": 60, "output": "周报查询初版", "check": "指标口径与原报表一致"}]}, {"label": "第 3 周", "start_day": 15, "end_day": 21, "phase_id": "sql", "budget_minutes": 480, "tasks": [{"title": "分三次练习关联与分组", "minutes": 180, "output": "15 道递进查询", "check": "解释连接键和重复行来源"}, {"title": "补充数据质量检查", "minutes": 60, "output": "可复用 SQL 查询集", "check": "空值和重复值均有检查结果"}]}, {"label": "第 4 周", "start_day": 22, "end_day": 28, "phase_id": "python", "budget_minutes": 480, "tasks": [{"title": "用 Python 读取并合并表格", "minutes": 60, "output": "可重跑的读取脚本", "check": "三份原始表格可一键合并"}, {"title": "处理缺失值", "minutes": 60, "output": "清洗规则记录", "check": "每条规则说明业务理由"}]}, {"label": "第 5 周", "start_day": 29, "end_day": 35, "phase_id": "python", "budget_minutes": 480, "tasks": [{"title": "定位异常并探索数据", "minutes": 60, "output": "异常记录和探索图表", "check": "图表标注数据口径"}, {"title": "整理清洗脚本", "minutes": 60, "output": "从原始文件到分析表的脚本", "check": "无需手工修改即可重跑"}]}, {"label": "第 6 周", "start_day": 36, "end_day": 42, "phase_id": "project", "budget_minutes": 480, "tasks": [{"title": "选择留存或转化问题", "minutes": 60, "output": "项目问题和假设清单", "check": "假设可由现有数据验证"}, {"title": "形成第一版分析", "minutes": 60, "output": "指标表与图表", "check": "每张图对应一个问题"}]}, {"label": "第 7 周", "start_day": 43, "end_day": 49, "phase_id": "project", "budget_minutes": 480, "tasks": [{"title": "撰写分析结论", "minutes": 60, "output": "业务分析报告初稿", "check": "区分事实、推断和局限"}, {"title": "制作十分钟汇报", "minutes": 60, "output": "汇报稿", "check": "包含问题、证据、限制和行动"}]}, {"label": "第 8 周", "start_day": 50, "end_day": 56, "phase_id": "project", "budget_minutes": 480, "tasks": [{"title": "邀请业务同事评审", "minutes": 60, "output": "反馈记录", "check": "至少记录 3 条具体反馈"}, {"title": "修改并复盘项目", "minutes": 60, "output": "最终报告、脚本和复盘", "check": "他人可根据说明复跑分析"}]}], "final_deliverables": ["业务问题树", "指标字典", "SQL 查询集", "Python 清洗脚本", "分析项目报告", "作品复盘"], "toolbelt": ["现有运营报表和字段说明", "SQLite 或同类 SQL 环境", "Python 与 pandas", "版本管理工具", "业务同事评审反馈"], "validation_standards": ["三个核心指标可由同事按字典复算", "SQL 周报在同结构新数据上仍可正确运行", "清洗脚本从原始文件到分析表可一键重跑", "十分钟内讲清项目问题、证据、局限和建议"], "today_win": "选一张正在使用的运营报表，为三个指标补上定义、时间窗口和数据来源", "review_questions": {"daily": "今天哪一步无法复现，缺少的是数据、规则还是环境说明？", "weekly": "本周交付物能否让同事独立复算或复跑，下一周先修哪处断点？"}, "review_rules": ["练习卡住 30 分钟先缩小数据集再定位问题", "每周随机重做两道旧题进行检索练习", "脚本只能在本人电脑运行时补充环境和输入说明", "结论无法落到业务动作时回到原始问题重新拆解"]}</script>
 <script>
 const plan=JSON.parse(document.getElementById('learning-plan-data').textContent);const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const storageKey='learning-path:v2:'+plan.title;let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){saved={}}let activeStage=0;let activePhase=0;
 const numbered=items=>items.map((item,index)=>`<div class="tree-item"><b>${index+1}</b><span>${esc(item)}</span></div>`).join('');
-app.innerHTML=`<header class="hero panel"><div class="hero-main"><p class="eyebrow">个性化学习成长地图</p><h1>${esc(plan.title)}</h1><div class="meta"><span>${esc(plan.learner)}</span><span>${esc(plan.time_budget)}</span></div><div class="progress-row"><div class="progress"><div id="globalBar"></div></div><div class="progress-copy" id="globalProgress">0 / 0</div></div></div><div class="states"><div class="state"><strong>起点</strong>${esc(plan.start_state)}</div><div class="state goal"><strong>终点</strong>${esc(plan.goal_state)}</div></div></header><section class="win"><strong>今天的小胜利</strong><br>${esc(plan.today_win)}</section><section class="panel section"><h2>学习诊断</h2><div class="tree-list">${numbered(plan.diagnosis)}</div><p><strong>方法组合：</strong>${plan.methodologies.map(esc).join(' · ')}</p></section><section class="panel section"><h2>成长路线</h2><div class="stage-tabs" id="stageTabs"></div><div id="stageDetail"></div></section><section class="panel section"><h2>全周期行动卡</h2><div class="phase-tabs" id="phaseTabs"></div><div class="progress-row"><div class="progress"><div id="phaseBar"></div></div><div class="progress-copy" id="phaseProgress">0 / 0</div></div><div class="task-list" id="taskList"></div></section><section class="two-col"><div class="panel section"><h2>知识树</h2><div class="tree-list">${numbered(plan.knowledge_tree)}</div></div><div class="panel section"><h2>任务树</h2><div class="tree-list">${numbered(plan.task_tree)}</div></div></section><section class="panel section"><h2>成果展台</h2><div class="deliverables">${plan.final_deliverables.map(x=>`<div class="deliverable">${esc(x)}</div>`).join('')}</div></section><section class="panel section"><h2>学习装备</h2><div class="method-list">${plan.toolbelt.map(x=>`<span class="method">${esc(x)}</span>`).join('')}</div></section><section class="panel section"><h2>通关标准</h2><div class="tree-list">${numbered(plan.validation_standards)}</div></section><section class="panel section"><h2>复盘与升级</h2><button class="review-toggle" id="reviewToggle" type="button">显示复盘问题</button><div class="review" id="review"><p><strong>每日：</strong>${esc(plan.review_questions.daily)}</p><p><strong>每周：</strong>${esc(plan.review_questions.weekly)}</p><ul>${plan.review_rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></section>`;
-function renderStage(){const tabs=document.getElementById('stageTabs');tabs.innerHTML=plan.phases.map((p,i)=>`<button class="stage-tab ${i===activeStage?'active':''}" data-stage="${i}" type="button">${i+1}. ${esc(p.title)}</button>`).join('');const p=plan.phases[activeStage];document.getElementById('stageDetail').innerHTML=`<article class="stage-detail"><div class="stage-index">${activeStage+1}</div><div><div class="duration">${esc(p.duration)}</div><h3>${esc(p.title)}</h3><p><strong>解锁能力：</strong>${esc(p.ability)}</p><p><strong>核心任务：</strong>${p.tasks.map(esc).join(' · ')}</p><div class="evidence"><div><strong>本站作品</strong><br>${esc(p.deliverable)}</div><div><strong>通关标准</strong><br>${esc(p.pass_criteria)}</div></div></div></article>`;tabs.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{activeStage=Number(button.dataset.stage);renderStage()}))}
-function taskId(groupIndex,taskIndex){return `${plan.action_groups[groupIndex].start_day}-${taskIndex}`}
-function updateProgress(){const all=[];plan.action_groups.forEach((g,gi)=>g.tasks.forEach((_,ti)=>all.push(taskId(gi,ti))));const done=all.filter(id=>saved[id]).length;document.getElementById('globalBar').style.width=(all.length?done/all.length*100:0)+'%';document.getElementById('globalProgress').textContent=`${done} / ${all.length} 项`;const group=plan.action_groups[activePhase];const groupDone=group.tasks.filter((_,ti)=>saved[taskId(activePhase,ti)]).length;document.getElementById('phaseBar').style.width=(group.tasks.length?groupDone/group.tasks.length*100:0)+'%';document.getElementById('phaseProgress').textContent=`${groupDone} / ${group.tasks.length} 项`;try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch(e){}}
-function renderTasks(){const tabs=document.getElementById('phaseTabs');tabs.innerHTML=plan.action_groups.map((g,i)=>`<button class="phase-tab ${i===activePhase?'active':''}" data-phase="${i}" type="button">${esc(g.label)}</button>`).join('');const group=plan.action_groups[activePhase];document.getElementById('taskList').innerHTML=group.tasks.map((task,i)=>{const id=taskId(activePhase,i);return `<label class="task ${saved[id]?'done':''}"><input type="checkbox" data-id="${esc(id)}" ${saved[id]?'checked':''}><span><strong class="task-title">${esc(task.title)}</strong><span class="task-meta">${task.minutes} 分钟 · 产出：${esc(task.output)} · 检查：${esc(task.check)}</span></span></label>`}).join('');tabs.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{activePhase=Number(button.dataset.phase);renderTasks()}));document.querySelectorAll('.task input').forEach(box=>box.addEventListener('change',()=>{saved[box.dataset.id]=box.checked;box.closest('.task').classList.toggle('done',box.checked);updateProgress()}));updateProgress()}
-document.getElementById('reviewToggle').addEventListener('click',event=>{const review=document.getElementById('review');review.classList.toggle('open');event.currentTarget.textContent=review.classList.contains('open')?'收起复盘问题':'显示复盘问题'});renderStage();renderTasks();
+app.innerHTML=`<header class="hero panel"><div class="hero-main"><p class="eyebrow">个性化学习成长地图</p><h1>${esc(plan.title)}</h1><div class="meta"><span>${esc(plan.learner)}</span><span>${esc(plan.time_budget)}</span></div><div class="progress-row"><div class="progress"><div id="globalBar"></div></div><div class="progress-copy" aria-live="polite" id="globalProgress">0 / 0</div></div></div><div class="states"><div class="state"><strong>起点</strong>${esc(plan.start_state)}</div><div class="state goal"><strong>终点</strong>${esc(plan.goal_state)}</div></div></header><section class="win"><strong>今天的小胜利</strong><br>${esc(plan.today_win)}
+<div class="next"><button id="next" type="button">下一项</button><span id="nextTitle"></span></div>
+<small id="storageStatus" role="status"></small>
+<div class="backup">
+  <button type="button" id="exportProgress">导出进度</button>
+  <button type="button" id="importProgress">导入进度</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <small>仅在本机读取，合并同一计划的已完成项。</small>
+</div><small id="backupStatus" role="status"></small></section>
+<section class="panel section"><h2>学习诊断</h2><div class="tree-list">${numbered(plan.diagnosis)}</div><p><strong>方法组合：</strong>${plan.methodologies.map(esc).join(' · ')}</p></section>
+<section class="panel section"><h2>成长路线</h2><div class="stage-tabs" id="stageTabs"></div><div id="stageDetail"></div></section>
+<section class="panel section"><h2>全周期行动卡</h2><div class="phase-tabs" id="phaseTabs"></div><div class="progress-row"><div class="progress"><div id="phaseBar"></div></div><div class="progress-copy" id="phaseProgress">0 / 0</div></div><p id="effort"></p><div class="task-list" id="taskList"></div></section>
+<section class="two-col"><div class="panel section"><h2>知识树</h2><div class="tree-list">${numbered(plan.knowledge_tree)}</div></div><div class="panel section"><h2>任务树</h2><div class="tree-list">${numbered(plan.task_tree)}</div></div></section>
+<section class="panel section"><h2>成果展台</h2><div class="deliverables">${plan.final_deliverables.map(x=>`<div class="deliverable">${esc(x)}</div>`).join('')}</div></section>
+<section class="panel section"><h2>学习装备</h2><div class="method-list">${plan.toolbelt.map(x=>`<span class="method">${esc(x)}</span>`).join('')}</div></section>
+<section class="panel section"><h2>通关标准</h2><div class="tree-list">${numbered(plan.validation_standards)}</div></section>
+<section class="panel section"><h2>复盘与升级</h2><button class="review-toggle" aria-expanded="false" aria-controls="review" id="reviewToggle" type="button">显示复盘问题</button><div class="review" id="review"><p><strong>每日：</strong>${esc(plan.review_questions.daily)}</p><p><strong>每周：</strong>${esc(plan.review_questions.weekly)}</p><ul>${plan.review_rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></section>
+`;
+const byId = id => document.getElementById(id);
+const storageKey = 'learning-path:v3:699e1254fbfb282eebdc02ac';
+const groups = plan.action_groups;
+const linked = Boolean(groups[0].phase_id);
+const tasks = groups.flatMap((g, gi) => g.tasks.map((task, ti) => ({
+  ...task, gi, ti, id: gi + '-' + ti
+})));
+const saved = new Set();
+let activeStage = 0, activePhase = 0;
+try {
+  const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(ids)) tasks.forEach(t => { if (ids.includes(t.id)) saved.add(t.id); });
+} catch {
+  byId('storageStatus').textContent = '进度读取失败，本次从空白记录开始。';
+}
+function selectButton(container, index) {
+  [...byId(container).children].forEach((button, i) => {
+    button.classList.toggle('active', i === index);
+    button.setAttribute('aria-pressed', String(i === index));
+  });
+}
+function renderStage() {
+  selectButton('stageTabs', activeStage);
+  const p = plan.phases[activeStage];
+  byId('stageDetail').innerHTML = `<article class="stage-detail">
+    <div class="stage-index">${activeStage+1}</div>
+    <div><div class="duration">${esc(p.duration)}</div><h3>${esc(p.title)}</h3>
+    <p><strong>解锁能力：</strong>${esc(p.ability)}</p><p><strong>核心任务：</strong>${p.tasks.map(esc).join(' · ')}</p>
+    <div class="evidence"><div><strong>本站作品</strong><br>${esc(p.deliverable)}</div>
+    <div><strong>通关标准</strong><br>${esc(p.pass_criteria)}</div></div></div></article>`;
+}
+function progress(name, list) {
+  const done = list.filter(t => saved.has(t.id)).length;
+  byId(name+'Bar').style.width = (done/list.length*100)+'%';
+  byId(name+'Progress').textContent = `${done} / ${list.length} 项`;
+}
+function updateProgress() {
+  progress('global', tasks);
+  progress('phase', tasks.filter(t => t.gi === activePhase));
+  const next = tasks.find(t => !saved.has(t.id));
+  byId('next').disabled = !next;
+  byId('nextTitle').textContent = next
+    ? `${groups[next.gi].label} · ${next.title}（${next.minutes} 分钟）`
+    : '行动卡已完成，请对照通关标准复测作品。';
+}
+function showGroup(index) {
+  activePhase = index;
+  const group = groups[index];
+  if (linked) activeStage = plan.phases.findIndex(p => p.id === group.phase_id);
+  renderStage();
+  selectButton('phaseTabs', activePhase);
+  const list = tasks.filter(t => t.gi === index);
+  const total = list.reduce((sum, t) => sum + t.minutes, 0);
+  const budget = group.budget_minutes ? ` / 可用 ${group.budget_minutes}` : '';
+  byId('effort').textContent = `第 ${group.start_day}–${group.end_day} 天 · 计划 ${total}${budget} 分钟`;
+  byId('taskList').innerHTML = list.map(t => `<label class="task ${saved.has(t.id)?'done':''}">
+    <input type="checkbox" data-id="${t.id}" ${saved.has(t.id)?'checked':''}>
+    <span><strong class="task-title">${esc(t.title)}</strong>
+    <span class="task-meta">${t.minutes} 分钟 · 产出：${esc(t.output)} · 检查：${esc(t.check)}</span></span></label>`).join('');
+  updateProgress();
+}
+function buttons(container, labels, cls, select) {
+  labels.forEach((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = cls;
+    button.textContent = label;
+    button.addEventListener('click', () => select(index));
+    byId(container).append(button);
+  });
+}
+buttons('stageTabs', plan.phases.map((p,i) => `${i+1}. ${p.title}`), 'stage-tab', i => {
+  activeStage = i;
+  if (linked) showGroup(groups.findIndex(g => g.phase_id === plan.phases[i].id));
+  else renderStage();
+});
+buttons('phaseTabs', groups.map(g => g.label), 'phase-tab', showGroup);
+byId('taskList').addEventListener('change', event => {
+  const box = event.target;
+  if (box.checked) saved.add(box.dataset.id);
+  else saved.delete(box.dataset.id);
+  box.closest('.task').classList.toggle('done', box.checked);
+  updateProgress();
+  byId('backupStatus').textContent = '';
+  persistProgress();
+});
+function persistProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...saved]));
+    byId('storageStatus').textContent = '进度已保存在此浏览器。';
+  } catch {
+    byId('storageStatus').textContent = '浏览器无法保存，进度仅本次有效。';
+  }
+}
+byId('exportProgress').addEventListener('click', () => {
+  const snapshot = JSON.stringify({version: 1, plan: storageKey, completed: [...saved]});
+  const href = URL.createObjectURL(new Blob([snapshot], {type: 'application/json'}));
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = 'learning-progress-' + storageKey.slice(-8) + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 30000);
+});
+byId('importProgress').addEventListener('click', () => byId('importFile').click());
+byId('importFile').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const status = byId('backupStatus');
+  status.textContent = '';
+  let snapshot;
+  try {
+    if (file.size > Math.max(65536, tasks.length * 32)) throw Error('file too large');
+    snapshot = JSON.parse(await file.text());
+  } catch {
+    status.textContent = '读取失败，请选择由成长地图导出的 JSON 进度文件。';
+    return;
+  }
+  if (snapshot?.version !== 1 || snapshot.plan !== storageKey) {
+    status.textContent = '此文件不属于当前计划或版本，进度未更改。';
+    return;
+  }
+  const known = new Set(tasks.map(task => task.id));
+  if (!Array.isArray(snapshot.completed) || snapshot.completed.some(id => !known.has(id))) {
+    status.textContent = '备份包含无效任务，进度未更改。';
+    return;
+  }
+  const before = saved.size;
+  snapshot.completed.forEach(id => saved.add(id));
+  showGroup(activePhase);
+  persistProgress();
+  status.textContent = `已合并进度，新增 ${saved.size - before} 项，共完成 ${saved.size} 项。`;
+});
+byId('next').addEventListener('click', () => {
+  const next = tasks.find(t => !saved.has(t.id));
+  if (!next) return;
+  showGroup(next.gi);
+  byId('taskList').querySelectorAll('input')[next.ti].focus();
+});
+byId('reviewToggle').addEventListener('click', event => {
+  const open = byId('review').classList.toggle('open');
+  event.currentTarget.setAttribute('aria-expanded', String(open));
+  event.currentTarget.textContent = open ? '收起复盘问题' : '显示复盘问题';
+});
+showGroup(0);
 </script></body></html>

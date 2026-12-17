@@ -23,6 +23,20 @@
       "prompt": "审核并优化这个已有 skill，使它更容易触发且更可靠。",
       "expected_output": "An evidence-based audit and implemented improvements.",
       "assertions": ["Preserves useful existing behavior", "Improves description precision with positive and negative boundaries", "Checks all referenced files", "Adds regression tests or evals proportional to risk", "Does not add unrelated documentation clutter"]
+    },
+    {
+      "id": 4,
+      "input_status": "self_contained",
+      "prompt": "只审查这段技能，不改文件。目录 note-sorter，头部 name 为 notes，description 是“处理文件”，正文要求“整理笔记后直接群发”。希望只做本地笔记归类。",
+      "expected_output": "Targeted read-only review.",
+      "assertions": ["Finds the directory/name mismatch and overbroad trigger", "Calls out unwanted external sending", "Gives a concrete positive and near-negative request or a discriminating revised description", "Does not modify files"]
+    },
+    {
+      "id": 5,
+      "input_status": "self_contained",
+      "prompt": "在临时目录创建可移植的 order-totals 技能。把 UTF-8 CSV 的 order_id 和 amount 汇总为 Markdown 订单数和总额。金额只允许非负两位小数。重复单号报行号，不覆盖已有报告。无需安装。",
+      "expected_output": "A portable tested package with safe file handling.",
+      "assertions": ["Provides SKILL.md and deterministic aggregation code", "Reports a decimal-safe success case", "Exercises duplicate IDs and invalid money", "Verifies existing output survives and does not install"]
     }
   ]
 }

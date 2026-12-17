@@ -23,6 +23,20 @@
       "prompt": "Turn this English product launch page into a Chinese RedNote carousel and final caption.",
       "expected_output": "A localized carousel that preserves source facts and reads naturally in Chinese.",
       "assertions": ["Distinguishes product facts from promotional framing", "Localizes rather than mechanically translating", "Includes final image pages or a clearly reported generation failure", "Runs delivery validation before completion"]
+    },
+    {
+      "id": 4,
+      "input_status": "self_contained",
+      "prompt": "只做 6 页小红书 HTML 预览，不用图片。产品说明：桌面版可导出 CSV，移动版只读；协作功能仍在内测。目标读者为刚接手报表的运营。",
+      "expected_output": "Six-page preview respecting feature boundaries.",
+      "assertions": ["Exactly six pages and a concrete next step", "Preserves desktop export, mobile read-only and beta collaboration", "Supplies HTML or reports a genuine rendering blocker", "Does not claim final PNG delivery"]
+    },
+    {
+      "id": 5,
+      "input_status": "self_contained",
+      "prompt": "给刚接手项目的运营做一套 6 页的小红书文字卡，讲周会前怎么准备进度汇报。给 PNG 和发布包，不要插画，示例注明是假设的。",
+      "expected_output": "A six-page text carousel and checked publishing package.",
+      "assertions": ["Shows six ordered page assets or reports the specific export failure", "Marks invented examples as hypothetical", "Includes a concrete progress report template", "Reports delivery validation and any limits"]
     }
   ]
 }

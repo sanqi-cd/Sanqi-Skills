@@ -1,6 +1,6 @@
 # Learning Plan Data Contract (v2)
 
-Write a UTF-8 JSON object before rendering. The canonical, complete examples are `examples/learning-path-designer/ai-content-creator/learning-plan.json` and `examples/learning-path-designer/data-analyst-transition/learning-plan.json` at the repository root.
+Write a UTF-8 JSON object before rendering. In the full Sanqi-Skills checkout the complete examples are `examples/learning-path-designer/ai-content-creator/learning-plan.json` and `examples/learning-path-designer/data-analyst-transition/learning-plan.json` at the repository root.
 
 ## Required fields
 
@@ -18,13 +18,22 @@ Each `phases` item needs unique `id`, `title`, `duration`, `ability`, `deliverab
 
 Each `action_groups` item needs a `label`, integer `start_day` and `end_day`, and non-empty `tasks`. Day ranges must be consecutive, non-overlapping, and cover the whole period. Each task is an object with non-empty `title`, `output`, `check`, and positive integer `minutes`.
 
-Example action group:
+## Stage navigation and capacity
+
+For new plans supply both fields in every action group. They remain optional for older v2 plans.
+
+- `phase_id` points to the corresponding phase `id`. If used, groups must visit every phase in order. Multiple consecutive groups may belong to one phase.
+- `budget_minutes` is the positive integer capacity **for this date range**, derived from the learner's actual schedule. If used, all groups need budgets and the sum of task minutes in each group must fit. The renderer cannot infer availability from `time_budget` prose. Include feedback and review time, splitting long work into feasible sessions.
+
+Example action group for a plan whose first phase has id `positioning`:
 
 ```json
 {
   "label": "第 1 周",
   "start_day": 1,
   "end_day": 7,
+  "phase_id": "positioning",
+  "budget_minutes": 90,
   "tasks": [
     {
       "title": "整理受众真实问题",

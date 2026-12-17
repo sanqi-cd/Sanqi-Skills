@@ -50,12 +50,13 @@ metadata:
             eval_dir.mkdir(parents=True)
             cases = [
                 {
-                    "prompt": "Test prompt",
+                    "id": index + 1,
+                    "prompt": f"Test prompt {index}",
                     "expected_output": "Test output",
                     "assertions": ["Test assertion"],
                     "input_status": "self_contained",
                 }
-                for _ in range(3)
+                for index in range(3)
             ]
             cases[1]["input_status"] = "needs_fixture"
             (eval_dir / "evals.json").write_text(
@@ -63,7 +64,7 @@ metadata:
             )
             (eval_dir / "trigger-evals.json").write_text(
                 json.dumps({"skill_name": "demo", "cases": [
-                    {"prompt": "Test", "reason": "Test", "should_trigger": index % 2 == 0}
+                    {"prompt": f"Test {index}", "reason": "Test", "should_trigger": index % 2 == 0}
                     for index in range(12)
                 ]}),
                 encoding="utf-8",
@@ -81,6 +82,23 @@ metadata:
                 errors = []
                 validate_repository.validate_eval_files(skill_dir, "demo", errors)
                 self.assertEqual(errors, [])
+
+                cases[1]["id"] = cases[0]["id"]
+                cases[2]["assertions"] = [" "]
+                (eval_dir / "evals.json").write_text(json.dumps({"skill_name": "demo", "evals": cases}))
+                path = eval_dir / "trigger-evals.json"
+                triggers = json.loads(path.read_text())
+                triggers["cases"][0]["should_trigger"] = 1
+                triggers["cases"][1]["prompt"] = " TEST   0 "
+                path.write_text(json.dumps(triggers))
+                validate_repository.validate_eval_files(skill_dir, "demo", errors)
+                for phrase in ("unique positive", "non-blank", "boolean", "six cases", "repeats"):
+                    self.assertTrue(any(phrase in error for error in errors))
+
+    def test_rejects_nonportable_links(self):
+        errors = []
+        validate_repository.validate_local_references(ROOT / "skill-builder", "[tool](../README.md)", errors)
+        self.assertTrue(any("outside the package" in error for error in errors))
 
 
 if __name__ == "__main__":

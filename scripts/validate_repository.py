@@ -59,6 +59,10 @@ def load_json(path: Path, errors: list[str]) -> dict | None:
     return value
 
 
+def nonempty(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def validate_eval_files(skill_dir: Path, skill_name: str, errors: list[str]) -> None:
     output_path = skill_dir / "evals" / "evals.json"
     trigger_path = skill_dir / "evals" / "trigger-evals.json"
@@ -75,12 +79,19 @@ def validate_eval_files(skill_dir: Path, skill_name: str, errors: list[str]) -> 
             if not isinstance(evals, list) or len(evals) < 3:
                 errors.append(f"{output_path.relative_to(ROOT)}: evals must contain at least 3 cases")
             else:
+                ids = set()
                 for index, case in enumerate(evals, 1):
-                    if not isinstance(case, dict) or not all(case.get(k) for k in ("prompt", "expected_output", "assertions")):
+                    case_id = case.get("id") if isinstance(case, dict) else None
+                    if type(case_id) is not int or case_id < 1 or case_id in ids:
+                        errors.append(f"{output_path.relative_to(ROOT)}: case {index} needs a unique positive integer id")
+                    else:
+                        ids.add(case_id)
+                    if not isinstance(case, dict) or not all(nonempty(case.get(k)) for k in ("prompt", "expected_output")):
                         errors.append(f"{output_path.relative_to(ROOT)}: case {index} is incomplete")
-                    elif not isinstance(case["assertions"], list):
-                        errors.append(f"{output_path.relative_to(ROOT)}: case {index} assertions must be a list")
-                    elif case.get("input_status") not in {"self_contained", "needs_fixture"}:
+                    elif (not isinstance(case.get("assertions"), list) or not case["assertions"]
+                          or not all(nonempty(a) for a in case["assertions"])):
+                        errors.append(f"{output_path.relative_to(ROOT)}: case {index} assertions must be a non-empty list of non-blank strings")
+                    elif case.get("input_status") not in ("self_contained", "needs_fixture"):
                         errors.append(f"{output_path.relative_to(ROOT)}: case {index} needs a valid input_status")
                     elif case["input_status"] == "needs_fixture" and (
                         not isinstance(case.get("fixture_requirements"), str)
@@ -97,12 +108,24 @@ def validate_eval_files(skill_dir: Path, skill_name: str, errors: list[str]) -> 
             if not isinstance(cases, list) or len(cases) < 12:
                 errors.append(f"{trigger_path.relative_to(ROOT)}: cases must contain at least 12 examples")
             else:
-                labels = {case.get("should_trigger") for case in cases if isinstance(case, dict)}
-                if labels != {True, False}:
-                    errors.append(f"{trigger_path.relative_to(ROOT)}: include positive and negative cases")
+                prompts = set()
+                counts = {True: 0, False: 0}
                 for index, case in enumerate(cases, 1):
-                    if not isinstance(case, dict) or not isinstance(case.get("prompt"), str) or not isinstance(case.get("reason"), str):
-                        errors.append(f"{trigger_path.relative_to(ROOT)}: case {index} is incomplete")
+                    prefix = f"{trigger_path.relative_to(ROOT)}: case {index}"
+                    if not isinstance(case, dict) or not all(nonempty(case.get(k)) for k in ("prompt", "reason")):
+                        errors.append(f"{prefix} is incomplete")
+                        continue
+                    prompt = " ".join(case["prompt"].casefold().split())
+                    if prompt in prompts:
+                        errors.append(f"{prefix} repeats a trigger prompt")
+                    prompts.add(prompt)
+                    label = case.get("should_trigger")
+                    if type(label) is not bool:
+                        errors.append(f"{prefix} should_trigger must be boolean")
+                    else:
+                        counts[label] += 1
+                if min(counts.values()) < 6:
+                    errors.append(f"{trigger_path.relative_to(ROOT)}: include at least six cases for each label")
 
 
 def validate_local_references(skill_dir: Path, content: str, errors: list[str]) -> None:
@@ -114,7 +137,10 @@ def validate_local_references(skill_dir: Path, content: str, errors: list[str]) 
             continue
         if normalized.startswith("references/") and normalized.count("/") > 1:
             errors.append(f"{skill_dir.name}/SKILL.md: reference must be one level deep: {normalized}")
-        if not (skill_dir / normalized).exists():
+        resource = (skill_dir / normalized).resolve()
+        if Path(normalized).is_absolute() or not resource.is_relative_to(skill_dir.resolve()):
+            errors.append(f"{skill_dir.name}/SKILL.md: resource outside the package: {normalized}")
+        elif not resource.exists():
             errors.append(f"{skill_dir.name}/SKILL.md: missing referenced path {normalized}")
 
 
@@ -127,7 +153,8 @@ def validate_openai_yaml(skill_dir: Path, skill_name: str, errors: list[str]) ->
     for key in ("display_name", "short_description", "default_prompt"):
         if not re.search(rf"^\s{{2}}{key}:\s+\".+\"\s*$", content, re.MULTILINE):
             errors.append(f"{path.relative_to(ROOT)}: missing quoted interface.{key}")
-    if f"${skill_name}" not in content:
+    prompt = re.search(r'^  default_prompt: "(.+)"[ \t]*$', content, re.M)
+    if not prompt or not re.search(rf"\${re.escape(skill_name)}(?![a-z0-9-])", prompt[1]):
         errors.append(f"{path.relative_to(ROOT)}: default_prompt must mention ${skill_name}")
 
 
@@ -146,7 +173,7 @@ def validate_skill(skill_dir: Path, errors: list[str]) -> None:
     name = frontmatter.get("name")
     if name != skill_dir.name:
         errors.append(f"{skill_md.relative_to(ROOT)}: name must match directory {skill_dir.name!r}")
-    if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+    if not isinstance(name, str) or len(name) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
         errors.append(f"{skill_md.relative_to(ROOT)}: invalid skill name")
 
     description = frontmatter.get("description")

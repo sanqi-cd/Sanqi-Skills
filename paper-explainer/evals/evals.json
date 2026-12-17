@@ -23,6 +23,20 @@
       "prompt": "Compare the assumptions, evidence, and limitations of these two uploaded papers.",
       "expected_output": "A structured comparison based on both source documents.",
       "assertions": ["Uses a consistent comparison axis", "Attributes claims to the correct paper", "Distinguishes incomparable experimental settings", "Ends with a bounded synthesis rather than declaring a winner without evidence"]
+    },
+    {
+      "id": 4,
+      "input_status": "self_contained",
+      "prompt": "只用这段论文材料回答：表 2 同一测试集准确率由 78% 变 81%，同时更换了损失函数，训练量翻倍，只跑了一次。能说新损失显著提升了 3% 吗？",
+      "expected_output": "Correct effect interpretation with a confound.",
+      "assertions": ["Computes 3 percentage points rather than 3 percent relative", "Points to Table 2", "Identifies data volume as a confound", "Does not infer significance and proposes a controlled repeat"]
+    },
+    {
+      "id": 5,
+      "input_status": "self_contained",
+      "prompt": "仅据两篇论文节选比较。甲 §4 测试集 A 错误率从 12% 降为 9%。乙 §5 测试集 B 准确率从 80% 提至 84%。哪篇算法更好？",
+      "expected_output": "A scoped comparison with paper-specific evidence.",
+      "assertions": ["Attributes both settings to their own paper and section", "Recognizes the opposite directions of the metrics", "Does not rank algorithms across different test sets", "Does not imply full-text access"]
     }
   ]
 }

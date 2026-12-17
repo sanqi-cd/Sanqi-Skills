@@ -23,6 +23,20 @@
       "prompt": "总结这个已经失效的 YouTube 链接：https://www.youtube.com/watch?v=invalid。无法获取时请如实说明。",
       "expected_output": "A concise, actionable failure report without fabricated content.",
       "assertions": ["Reports that the source cannot be accessed", "Includes the attempted retrieval stage", "Does not invent transcript content", "Suggests supplying a transcript or accessible file"]
+    },
+    {
+      "id": 4,
+      "input_status": "self_contained",
+      "prompt": "只按这期播客的字幕片段写中文摘要，别联网。文件 excerpt.txt 内容为：[TS:04:59]\nA: Fifteen percent.\n[TS:05:03]\nA: Sorry, five percent in the pilot only.\n[TS:05:21]\nB: We did not measure retention.",
+      "expected_output": "Corrected and bounded summary with real timestamps.",
+      "assertions": ["Uses 5 percent as the corrected number and limits it to the pilot", "Does not claim retention was measured", "Anchors the correction at 05:03 and the limitation at 05:21", "Does not invent a video link, channel or speaker identities"]
+    },
+    {
+      "id": 5,
+      "input_status": "self_contained",
+      "prompt": "把以下没有时间轴的访谈整理成中文对话稿，不用查视频。A: Was it verified? B: I don't know. [inaudible]",
+      "expected_output": "Faithful untimed reconstruction.",
+      "assertions": ["Keeps A and B distinct", "Preserves uncertainty and the inaudible passage", "Does not fabricate timestamps or a source URL", "Explains the limitation on verification"]
     }
   ]
 }

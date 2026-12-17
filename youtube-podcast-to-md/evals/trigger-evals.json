@@ -12,6 +12,10 @@
     {"prompt": "给我推荐一些 AI 播客。", "should_trigger": false, "reason": "Recommendation request."},
     {"prompt": "总结我上传的本地 PDF。", "should_trigger": false, "reason": "Source is not a YouTube video."},
     {"prompt": "剪辑这个访谈的精彩片段。", "should_trigger": false, "reason": "Video editing request."},
-    {"prompt": "搜索某位嘉宾参加过哪些节目。", "should_trigger": false, "reason": "Search request rather than transcript processing."}
+    {"prompt": "搜索某位嘉宾参加过哪些节目。", "should_trigger": false, "reason": "Search request rather than transcript processing."},
+    {"prompt": "这期播客我有本地 VTT，整理中文笔记并保留时间点。", "should_trigger": true, "reason": "Transcript-backed local workflow."},
+    {"prompt": "Translate the provided YouTube captions into a faithful speaker-labelled dialogue.", "should_trigger": true, "reason": "Speaker-aware reconstruction."},
+    {"prompt": "我已经有 YouTube 的笔记，只帮我修改 Markdown 目录链接。", "should_trigger": false, "reason": "Markdown maintenance."},
+    {"prompt": "Convert SRT timestamps to milliseconds for my video editor.", "should_trigger": false, "reason": "Mechanical time conversion."}
   ]
 }

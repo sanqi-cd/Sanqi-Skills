@@ -12,6 +12,10 @@
     {"prompt": "翻译这段摘要，不用解释。", "should_trigger": false, "reason": "Translation-only request."},
     {"prompt": "帮我写一篇新的机器学习论文。", "should_trigger": false, "reason": "Paper writing is not paper explanation."},
     {"prompt": "查一下作者的个人主页。", "should_trigger": false, "reason": "Author lookup does not need deep reading."},
-    {"prompt": "解释什么是 Transformer。", "should_trigger": false, "reason": "General concept explanation without a paper."}
+    {"prompt": "解释什么是 Transformer。", "should_trigger": false, "reason": "General concept explanation without a paper."},
+    {"prompt": "只看论文图 4 和图注，帮我判断这条趋势能否说明因果。", "should_trigger": true, "reason": "Interprets one figure."},
+    {"prompt": "Does the error reduction in Table 2 support the paper's claim?", "should_trigger": true, "reason": "Assesses evidence against a claim."},
+    {"prompt": "把论文表 4 原样转成 CSV。", "should_trigger": false, "reason": "Data extraction only."},
+    {"prompt": "Format the citations of these papers in APA style.", "should_trigger": false, "reason": "Bibliography formatting only."}
   ]
 }

@@ -1,24 +1,10 @@
-# HTML Growth Map Contract
+# 成长地图验收
 
-Use `scripts/render_growth_map.py` as the single source of HTML, CSS, and JavaScript. Do not copy an alternate page template into a response: it may drift from the renderer and its validator.
+渲染器使用 [离线模板](../assets/growth-map.html)，修改内容时优先改源 JSON 并重新渲染。把同一份 HTML 交给浏览器验证以下行为。
 
-## Data to prepare
+- 在窄屏和桌面切换到最后一站。若已绑定阶段，行动卡应切到该站，预算与行动时长一致。
+- 完成一项，切换周次再切回。全局计数变化一次，当前组计数只反映该组。“下一项”应指向仍未完成的任务。全部完成后可取消勾选。
+- 在同一浏览器和地址下刷新查看记录。存储被禁止时页面应仍可操作并提示仅本次有效。换设备时用“导出进度”保存 JSON，再打开同一份地图选择“导入进度”。不依赖云端同步。修改任务或学习者会生成新的记录空间，旧版文件保留原记录。
+- 确认复盘问题可以展开，长标题不会挤出屏幕。手工核对阶段顺序、每周投入、休息日、成果与最终验收的一致性。
 
-Write a UTF-8 `learning-plan.json` following `learning-plan-schema.md`. The JSON must include a diagnosis, 4-6 stages, full-period action groups, task outputs and checks, final deliverables, toolbelt, validation standards, and daily/weekly review questions.
-
-For each action group, choose a short label and a consecutive day range. Prefer groups of no more than one week when the period is long. Each task should be concrete enough to check off and should specify effort in minutes, an observable output, and a check.
-
-## Render and validate
-
-```bash
-python3 scripts/render_growth_map.py learning-plan.json learning-path-outputs/growth-map.html
-python3 scripts/validate_growth_map.py learning-path-outputs/growth-map.html
-```
-
-Both commands must succeed before delivery. Keep generated files in the user's working area, not inside the skill package.
-
-## Resulting map
-
-The renderer provides a standalone responsive page with no external assets. It shows the learner's starting and goal states, diagnosis and method combination, stage navigation, weekly action cards with persistent completion state, knowledge and task trees, deliverables, toolbelt, validation standards, and review prompts. Test the page in a browser when one is available, including stage switching, task checking, refresh persistence, and a narrow viewport.
-
-Examples of valid source data and generated pages live under `examples/learning-path-designer/` in this repository.
+- 在另一个浏览器勾选不同的任务后导入，核对两边已完成任务都保留。重复导入应新增 0 项。文件只记录版本、计划标识和已完成任务编号。导入不取消现有勾选，取消任务请在页面手工操作。损坏文件、其他计划或无效任务编号应整份拒绝。

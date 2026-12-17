@@ -58,6 +58,36 @@ class PaperValidatorTest(unittest.TestCase):
         errors = validate_note.validate_note(VALID_NOTE.replace("解读：该模块可以理解为过滤器。[§3.2]", ""))
         self.assertIn("方法 section needs a source locator", errors)
 
+    def test_quick_conclusion_cannot_also_supply_conclusion(self):
+        note = VALID_NOTE.replace("一句话速读", "快速结论").replace("## 结论", "## 待核实")
+        self.assertIn("missing section: 结论", validate_note.validate_note(note))
+
+    def test_empty_sections_and_fenced_evidence_do_not_count(self):
+        note = VALID_NOTE.replace("使用论文全文。", "").replace("[Table 2]", "\n```\n[Table 2]\n```")
+        errors = validate_note.validate_note(note)
+        self.assertIn("empty section: 证据边界", errors)
+        self.assertIn("实验 section needs a source locator", errors)
+
+    def test_normalizes_locator_spacing_and_supports_local_theory_notes(self):
+        note = VALID_NOTE.replace("## 实验", "## 证明与推论").replace(
+            "**链接**: https://example.org/paper", "**来源文件**: demo.pdf")
+        self.assertEqual(validate_note.validate_note(note), [])
+        errors = validate_note.validate_note(note.replace("[§3.2]", "[P.1]"))
+        self.assertTrue(any("distinct" in error for error in errors))
+
+    def test_each_attributed_claim_needs_nearby_evidence(self):
+        for placement in ("\n\n其他结果 [Table 2]", "\n- 解读：还需要复测。[Table 2]",
+                          "\n- **论文证据**：附加结果。[Table 2]"):
+            note = VALID_NOTE.replace("论文证据：表格显示基线差异。[Table 2]",
+                                      "- **论文证据**：准确率提高三个点。" + placement)
+            self.assertTrue(any("论文证据" in error and "locator" in error
+                                for error in validate_note.validate_note(note)))
+
+    def test_wrapped_claim_and_markdown_quote_keep_their_locator(self):
+        note = VALID_NOTE.replace("作者陈述：", "> **作者陈述：** ").replace(
+            "论文证据：表格显示基线差异。[Table 2]", "- **论文证据**：表格显示基线差异。\n  [Table 2]")
+        self.assertEqual(validate_note.validate_note(note), [])
+
 
 if __name__ == "__main__":
     unittest.main()

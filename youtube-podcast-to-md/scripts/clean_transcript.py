@@ -1,215 +1,143 @@
 #!/usr/bin/env python3
-"""
-clean_transcript.py
-对原始字幕文本进行预处理：
-  - 去除噪音字符和标记
-  - 合并被错误切断的句子
-  - 按时间戳自动分块（每块约 5 分钟）
-输出：
-  - transcript_clean.txt  清洗后的完整文本
-  - chunks.json           分块数据（供 Step 5 模型整理用）
-"""
+"""Normalize timestamped transcript text, SRT or WebVTT into traceable chunks."""
 
-import sys
-import re
+from __future__ import annotations
+
+import argparse
+import html
 import json
-import os
+import re
+from pathlib import Path
+
+
+TIME = r"(?:\d{2,}:)?\d{2}:[0-5]\d"
+MARKER = re.compile(rf"^\[TS:({TIME})\]")
+CUE = re.compile(rf"^({TIME})[,.](\d{{3}})\s+-->\s+({TIME})[,.](\d{{3}})(?:\s+.*)?$")
+NOISE = re.compile(r"\[(?:music(?: playing)?|applause|laughter|音乐|掌声|笑声)\]", re.I)
+
+
+def parse_time(value: str) -> int:
+    if not re.fullmatch(TIME, value):
+        raise ValueError(f"invalid timestamp: {value}")
+    parts = list(map(int, value.split(":")))
+    if len(parts) == 3 and parts[-2] >= 60:
+        raise ValueError(f"invalid timestamp: {value}")
+    return sum(n * 60 ** i for i, n in enumerate(reversed(parts)))
+
+
+def read_cues(raw: str, ends: dict[str, str] | None = None) -> str:
+    lines = []
+    last_start = -1
+    for block in re.split(r"\n[ \t]*\n+", raw.strip()):
+        rows = block.strip().splitlines()
+        if not rows or re.match(r"^(?:NOTE|STYLE|REGION)(?:\s|$)", rows[0]):
+            continue
+        if rows[0].startswith("WEBVTT") and "-->" not in block:
+            continue
+        index = next((i for i, row in enumerate(rows) if "-->" in row), -1)
+        match = CUE.fullmatch(rows[index].strip())
+        if index < 0 or not match or any("-->" in row for row in rows[index + 1:]):
+            raise ValueError(f"invalid SRT/VTT cue near {rows[0][:60]}")
+        start = 1000 * parse_time(match[1]) + int(match[2])
+        end = 1000 * parse_time(match[3]) + int(match[4])
+        if ends is not None:
+            ends[match[1]] = match[3]
+        if start < last_start or end <= start:
+            raise ValueError(f"out-of-order cue: {rows[index]}")
+        last_start = start
+        lines.extend([f"[TS:{match[1]}]", *rows[index + 1:]])
+    return "\n".join(lines)
 
 
 def remove_noise(text: str) -> str:
-    """去除常见字幕噪音"""
-    # 去除 HTML/XML 标签（如 <c>, <i>, <font>）
-    text = re.sub(r"<[^>]+>", "", text)
-    # 去除方括号内容标记（如 [Music], [Applause], [笑声], [Music Playing]）
-    # 但保留时间戳标记 [TS:...]
-    text = re.sub(r"\[(?!TS:)[^\]]*\]", "", text)
-    # 去除多余空格和空行
-    text = re.sub(r"  +", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
+    # Keep evidence like [inaudible], [speaker A], [0,1] and x < y > z.
+    text = re.sub(r"<v(?:\.[^ >]+)?\s+([^>]+)>", r"\1: ", text)
+    text = re.sub(r"</?(?:b|i|u|c|v|font|ruby|rt|lang)(?:[. ][^>\n]*)?>", "", text, flags=re.I)
+    text = re.sub(rf"<{TIME}\.\d{{3}}>", "", text)
+    text = NOISE.sub(" ", html.unescape(text))
+    return re.sub(r"[ \t]+", " ", text).strip()
 
 
 def merge_broken_sentences(text: str) -> str:
-    """
-    合并被字幕系统错误切断的句子。
-    规则：如果一行不以结束标点结尾，且下一行不以大写字母/中文字开头，
-    则合并（说明是同一句被切断）。
-    时间戳标记行保留不合并。
-    """
-    lines = text.split("\n")
-    merged = []
-    buffer = ""
-
-    for line in lines:
-        line = line.strip()
+    # Preserve cue boundaries and speaker changes even without punctuation.
+    output = []
+    for line in map(str.strip, text.splitlines()):
         if not line:
-            if buffer:
-                merged.append(buffer)
-                buffer = ""
             continue
-
-        # 时间戳标记行：先刷新缓冲区，再单独保留
-        if re.match(r"\[TS:\d{2}:\d{2}", line):
-            if buffer:
-                merged.append(buffer)
-                buffer = ""
-            merged.append(line)
-            continue
-
-        if buffer:
-            # buffer 末尾有结束标点 → 上一句已完整，开始新句
-            ends_with_punct = bool(re.search(r"[.!?。！？…\"»)]$", buffer))
-            # 当前行以大写字母或中文开头 → 新句开始
-            starts_sentence = bool(re.match(r"[A-Z一-鿿\"«]", line))
-
-            if ends_with_punct or starts_sentence:
-                merged.append(buffer)
-                buffer = line
-            else:
-                buffer = buffer + " " + line
+        if (output and not MARKER.match(output[-1]) and re.match(r"[a-z]", line)
+                and not re.match(r"[^:]{1,30}:", line)
+                and not re.search(r'[.!?。！？…"]$', output[-1])):
+            output[-1] += " " + line
         else:
-            buffer = line
-
-    if buffer:
-        merged.append(buffer)
-
-    return "\n".join(merged)
+            output.append(line)
+    return "\n".join(output)
 
 
-def parse_time(ts_str: str) -> int:
-    """将 MM:SS 或 HH:MM:SS 转为秒数"""
-    parts = ts_str.strip().split(":")
-    if len(parts) == 2:
-        return int(parts[0]) * 60 + int(parts[1])
-    elif len(parts) == 3:
-        return int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])
-    return 0
-
-
-def split_into_chunks(text: str, chunk_duration_seconds: int = 300) -> list:
-    """
-    按时间戳标记将文本分块，每块约 chunk_duration_seconds 秒（默认 5 分钟）。
-    返回 chunks 列表，每个元素：
-    {
-        "chunk_index": 1,
-        "start_time": "00:00",
-        "end_time": "05:00",
-        "text": "...",
-        "word_count": 850
-    }
-    """
-    lines = text.split("\n")
+def split_into_chunks(text: str, chunk_duration_seconds: int = 300,
+                      cue_ends: dict[str, str] | None = None) -> list[dict]:
+    if chunk_duration_seconds <= 0:
+        raise ValueError("chunk duration must be positive")
     chunks = []
-    current_chunk_lines = []
-    current_start = None
-    current_start_seconds = 0
-    last_ts = None
-    for line in lines:
-        ts_match = re.match(r"\[TS:(\d{2}:\d{2}(?::\d{2})?)\]", line)
+    lines = []
+    start = last = None
+    previous = -1
 
-        if ts_match:
-            ts_str = ts_match.group(1)
-            ts_seconds = parse_time(ts_str)
+    def flush():
+        body = "\n".join(lines)
+        plain = re.sub(r"(?m)^\[TS:[\d:]+\]", "", body).strip()
+        if plain:
+            chunk = {"chunk_index": len(chunks) + 1, "start_time": start,
+                     "end_time": last, "text": body, "word_count": len(plain.split())}
+            if cue_ends:
+                stamps = re.findall(r"^\[TS:([\d:]+)\]", body, re.M)
+                chunk["cue_ends"] = {t: cue_ends[t] for t in stamps if t in cue_ends}
+                chunk["end_time"] = cue_ends.get(last, last)
+            chunks.append(chunk)
 
-            if current_start is None:
-                current_start = ts_str
-                current_start_seconds = ts_seconds
-
-            # 检查是否需要切分
-            elif (ts_seconds - current_start_seconds) >= chunk_duration_seconds:
-                chunk_text = "\n".join(current_chunk_lines).strip()
-                if chunk_text:  # 跳过空块
-                    chunks.append({
-                        "chunk_index": len(chunks) + 1,
-                        "start_time": current_start,
-                        "end_time": last_ts or ts_str,
-                        "text": chunk_text,
-                        "word_count": len(chunk_text.split())
-                    })
-                current_chunk_lines = []
-                current_start = ts_str
-                current_start_seconds = ts_seconds
-
-            last_ts = ts_str
-            # 保留时间戳标记行，供模型翻译标注和回溯溯源使用
-            current_chunk_lines.append(line)
-        else:
-            if line.strip():
-                current_chunk_lines.append(line)
-
-    # 最后一块
-    if current_chunk_lines:
-        chunk_text = "\n".join(current_chunk_lines).strip()
-        if chunk_text:
-            chunks.append({
-                "chunk_index": len(chunks) + 1,
-                "start_time": current_start or "00:00",
-                "end_time": last_ts or "结束",
-                "text": chunk_text,
-                "word_count": len(chunk_text.split())
-            })
-
+    for line in map(str.strip, text.splitlines()):
+        match = MARKER.match(line)
+        if match:
+            stamp = match[1]
+            seconds = parse_time(stamp)
+            if seconds < previous:
+                raise ValueError(f"timestamps go backwards at {stamp}")
+            previous = seconds
+            if start is None or seconds - parse_time(start) >= chunk_duration_seconds:
+                flush()
+                lines.clear()
+                start = stamp
+            last = stamp
+        elif line.startswith("[TS:"):
+            raise ValueError(f"invalid timestamp: {line[:50]}")
+        if line:
+            lines.append(line)
+    flush()
     return chunks
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("用法: python clean_transcript.py <transcript_raw.txt> [输出目录]")
-        sys.exit(1)
-
-    input_path = sys.argv[1]
-    output_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.dirname(input_path) or "."
-
-    if not os.path.exists(input_path):
-        print(f"错误：文件不存在: {input_path}")
-        sys.exit(1)
-
-    os.makedirs(output_dir, exist_ok=True)
-
-    with open(input_path, "r", encoding="utf-8") as f:
-        raw_text = f.read()
-
-    print(f"[1/3] 清理噪音字符……")
-    text = remove_noise(raw_text)
-    removed_chars = len(raw_text) - len(text)
-    print(f"  去除了约 {removed_chars} 个噪音字符")
-
-    print(f"[2/3] 合并断句……")
-    text = merge_broken_sentences(text)
-    line_count = len(text.split("\n"))
-    print(f"  合并后共 {line_count} 行")
-
-    # 保存清洗后文本
-    clean_path = os.path.join(output_dir, "transcript_clean.txt")
-    with open(clean_path, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"  ✓ 清洗后文本: {clean_path}")
-
-    print(f"[3/3] 分块处理……")
-    chunks = split_into_chunks(text, chunk_duration_seconds=300)
-    print(f"  共分为 {len(chunks)} 块（每块约 5 分钟）")
-
-    # 保存分块数据
-    chunks_path = os.path.join(output_dir, "chunks.json")
-    with open(chunks_path, "w", encoding="utf-8") as f:
-        json.dump(chunks, f, ensure_ascii=False, indent=2)
-    print(f"  ✓ 分块数据: {chunks_path}")
-
-    # 打印分块摘要
-    print("\n  分块概览：")
-    total_words = 0
-    for c in chunks:
-        wc = c["word_count"]
-        total_words += wc
-        print(f"    块 {c['chunk_index']:02d}: {c['start_time']} ~ {c['end_time']}，约 {wc} 词")
-    group_count = (len(chunks) + 2) // 3
-    print(f"  总计约 {total_words} 词，预计需处理 {group_count} 组")
-
-    if len(chunks) > 20:
-        print(f"  ⚠ 分块数较多（{len(chunks)}），处理时间会较长。如果只想看部分内容，建议指定时间范围。")
-
-    print("\n✅ 完成！下一步: 使用当前模型逐块处理（参见 SKILL.md Step 5）")
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("out", nargs="?", type=Path)
+    args = parser.parse_args()
+    out = args.out or args.source.parent
+    try:
+        raw = args.source.read_text(encoding="utf-8-sig")
+        ends = {}
+        if args.source.suffix.lower() in {".srt", ".vtt"} or raw.startswith("WEBVTT"):
+            raw = read_cues(raw, ends)
+        text = merge_broken_sentences(remove_noise(raw))
+        chunks = split_into_chunks(text, cue_ends=ends)
+        if not chunks:
+            raise ValueError("no usable transcript after cleaning")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "transcript_clean.txt").write_text(text + "\n", encoding="utf-8")
+        (out / "chunks.json").write_text(json.dumps(chunks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    print(f"{len(chunks)} chunks: {out / 'chunks.json'}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

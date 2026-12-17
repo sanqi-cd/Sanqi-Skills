@@ -12,6 +12,10 @@
     {"prompt": "把我明天的会议排进日历。", "should_trigger": false, "reason": "Calendar scheduling is not learning design."},
     {"prompt": "总结这篇机器学习文章。", "should_trigger": false, "reason": "Document summarization does not need learner diagnosis."},
     {"prompt": "给我出十道英语选择题。", "should_trigger": false, "reason": "A standalone quiz is not a complete roadmap request."},
-    {"prompt": "Python 官方文档网址是什么？", "should_trigger": false, "reason": "Simple factual lookup."}
+    {"prompt": "Python 官方文档网址是什么？", "should_trigger": false, "reason": "Simple factual lookup."},
+    {"prompt": "Python 自动化学了两周，我会导入表格但总算错总额。帮我重新安排剩余 10 天。", "should_trigger": true, "reason": "Adapts a path to a specific obstacle."},
+    {"prompt": "Revise my study plan after a failed mock exam. I only have weekends.", "should_trigger": true, "reason": "Adjusts exam practice to a schedule."},
+    {"prompt": "按这个学习计划提醒我每天打卡，别改内容。", "should_trigger": false, "reason": "Reminder setup only."},
+    {"prompt": "Please just explain the SQL exercise in week three of my study plan.", "should_trigger": false, "reason": "One exercise needs explanation."}
   ]
 }

@@ -8,7 +8,7 @@ import json
 import re
 from pathlib import Path
 
-from render_growth_map import validate_plan
+from render_growth_map import render, validate_plan
 
 
 REQUIRED_MARKERS = (
@@ -55,6 +55,8 @@ def validate_html(content: str) -> list[str]:
                 errors.append("embedded learning plan must be an object")
             else:
                 errors.extend(validate_plan(plan))
+                if not errors and content.strip() != render(plan).strip():
+                    errors.append("map differs from the current renderer, regenerate from the plan")
     return errors
 
 

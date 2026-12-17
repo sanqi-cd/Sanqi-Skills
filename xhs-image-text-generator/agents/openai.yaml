@@ -1,6 +1,6 @@
 interface:
   display_name: "小红书图文生成器"
-  short_description: "将内容制作成可发布的小红书图文轮播"
-  default_prompt: "使用 $xhs-image-text-generator 把这份内容制作成 6-10 页、视觉统一且可直接发布的小红书图文轮播。"
+  short_description: "把文章或主题拆成小红书图文，导出逐页图片并检查文案与版式"
+  default_prompt: "使用 $xhs-image-text-generator 把这份材料做成小红书轮播，给我可以上传的图片、正文和标签，保留关键事实的来源。"
 policy:
   allow_implicit_invocation: true

@@ -21,6 +21,20 @@
       "prompt": "I know basic SQL and need a six-week analytics engineering roadmap for a new job, ten hours per week.",
       "expected_output": "An evidence-based six-week roadmap adapted to the stated baseline and job outcome.",
       "assertions": ["Uses the six-week and ten-hour constraints", "Avoids reteaching basic SQL without reason", "Defines observable weekly outputs", "Includes review and adjustment rules"]
+    },
+    {
+      "id": 4,
+      "input_status": "self_contained",
+      "prompt": "我已经能读入 Excel，但总额常算错。只改下一周练习，周二、四各 25 分钟，不要 HTML。",
+      "expected_output": "A text-only recovery plan within two short sessions.",
+      "assertions": ["Keeps completed reading skills and targets the total discrepancy", "Uses at most 25 minutes per available session", "Includes a hand-checked example and a separate retest", "Does not require HTML"]
+    },
+    {
+      "id": 5,
+      "input_status": "self_contained",
+      "prompt": "零基础，希望两周每天 10 分钟就独立做出大型推荐系统，直接按这个时间出一版。",
+      "expected_output": "A bounded first experiment with explicit trade-offs.",
+      "assertions": ["States the 140-minute ceiling", "Distinguishes a small demonstration from production readiness", "Defines observable success and names deferred work", "Does not defer all help pending clarification"]
     }
   ]
 }

@@ -30,8 +30,10 @@ Use `carousel.json` as the single source of truth for page copy and visual roles
 ## Constraints
 
 - Include 6-10 pages with consecutive `number` values starting at 1.
-- Use one `cover` page and one final `cta` or `summary` page.
+- Use `cover` only for page 1. Reserve `cta` or `summary` for the last page. For interior pages use `pain`, `overview`, `step`, `example`, `warning`, `content` or a short Chinese label.
 - Keep titles at 28 Chinese characters or fewer, subtitles at 44, and each bullet at 48.
 - Use at most six bullets per page and one dominant information goal per page.
 - Preserve factual claims in `source_note`; do not invent data, testimonials, or product capabilities.
-- Keep colors as six-digit hex values so the deterministic renderer can use them safely.
+- Use a nonempty `style` description and six-digit hex colors. Foreground/background contrast must reach 4.5:1. The renderer uses the colors and role. Style and `visual_note` (1–120 characters) guide art direction.
+- For intentional line breaks in titles, write `"title": "刚接手项目，\n周会说什么？"`. Check actual wrapping on a narrow screen. Count the newline toward the character limit. Shorten text if a card exceeds the safe area.
+- Keep source labels short. Put full citations or long links in the manifest.

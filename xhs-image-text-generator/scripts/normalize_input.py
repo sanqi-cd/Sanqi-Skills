@@ -21,6 +21,7 @@ class TextExtractor(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.title = ""
         self._in_title = False
+        self.links: list[str] = []
         self._skip_depth = 0
         self.parts: list[str] = []
 
@@ -29,6 +30,10 @@ class TextExtractor(HTMLParser):
         if tag in {"script", "style", "noscript", "svg", "canvas"}:
             self._skip_depth += 1
             return
+        if tag == "a" and not self._skip_depth:
+            href = dict(attrs).get("href") or ""
+            if href.startswith(("http://", "https://", "/")):
+                self.links.append(href)
         if tag == "title":
             self._in_title = True
             return
@@ -40,6 +45,8 @@ class TextExtractor(HTMLParser):
         if tag in {"script", "style", "noscript", "svg", "canvas"} and self._skip_depth:
             self._skip_depth -= 1
             return
+        if tag in {"td", "th"}:
+            self.parts.append(" | ")
         if tag == "title":
             self._in_title = False
         if tag in {"p", "div", "section", "article", "li", "h1", "h2", "h3", "tr"}:
@@ -48,16 +55,17 @@ class TextExtractor(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._skip_depth:
             return
-        text = data.strip()
-        if not text:
-            return
+        text = data
         if self._in_title:
             self.title += text
         else:
             self.parts.append(text)
 
     def text(self) -> str:
-        return clean_text("\n".join(self.parts))
+        body = clean_text("".join(self.parts))
+        if body and self.links:
+            body += "\n\n## Source links\n" + "\n".join(dict.fromkeys(self.links))
+        return body
 
 
 def is_url(value: str) -> bool:
@@ -108,7 +116,6 @@ def normalize_markdown(raw: str) -> str:
     text = raw.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)
     text = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", text)
-    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
     text = re.sub(r"`{1,3}", "", text)
     return clean_text(text)
 
@@ -143,8 +150,10 @@ def main() -> int:
 
     try:
         raw, source = read_input(args.input)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, LookupError) as exc:
         parser.error(f"cannot read input: {exc}")
+    if args.max_chars < 1:
+        parser.error("--max-chars must be positive")
     input_format = detect_format(raw, source, args.format)
 
     title = ""
@@ -155,11 +164,17 @@ def main() -> int:
     else:
         body = clean_text(raw)
 
+    if not body.strip():
+        parser.error("no readable text, provide a saved article or paste the body")
+    truncated = len(body) > args.max_chars
+    if truncated:
+        print("warning: source truncated, check the original or increase --max-chars", file=sys.stderr)
     body = trim_lines(body.splitlines(), args.max_chars)
     output = (
         "# Normalized Source\n\n"
         f"- Source: {source}\n"
         f"- Detected format: {input_format}\n"
+        + ("- Truncated: yes, review original source\n" if truncated else "")
         + (f"- HTML title: {title}\n" if title else "")
         + "\n## Extracted Content\n\n"
         + body
@@ -167,7 +182,11 @@ def main() -> int:
     )
 
     if args.output:
-        Path(args.output).write_text(output, encoding="utf-8")
+        path = Path(args.output)
+        if not is_url(source) and path.resolve() == Path(source).resolve():
+            parser.error("choose a separate output file")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(output, encoding="utf-8")
     else:
         sys.stdout.write(output)
     return 0

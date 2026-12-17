@@ -12,6 +12,10 @@
     {"prompt": "修复这个 Python 函数。", "should_trigger": false, "reason": "Ordinary code maintenance."},
     {"prompt": "列出我安装了哪些 skill。", "should_trigger": false, "reason": "Skill inventory request."},
     {"prompt": "把这个 skill 安装到 Codex。", "should_trigger": false, "reason": "Installation rather than creation."},
-    {"prompt": "总结 Agent Skills 规范。", "should_trigger": false, "reason": "Documentation summary only."}
+    {"prompt": "总结 Agent Skills 规范。", "should_trigger": false, "reason": "Documentation summary only."},
+    {"prompt": "同一个技能总在用户只想解释时修改文件，帮我修描述和评测。", "should_trigger": true, "reason": "Targets false triggers and behavior."},
+    {"prompt": "Audit only the skill packaging and references. Leave all files unchanged.", "should_trigger": true, "reason": "Review-only invocation."},
+    {"prompt": "这个 skill 帮我跑一次，别改它。", "should_trigger": false, "reason": "Requests execution of another skill."},
+    {"prompt": "Write a single prompt explaining how to build a skill. No package.", "should_trigger": false, "reason": "One-off prompt only."}
   ]
 }

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#17211b;--muted:#66706a;--paper:#f5f7f3;--panel:#fff;--line:#d8ded8;--green:#26734d;--yellow:#f2c94c;--blue:#2869a8;--red:#c84a43}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:0}
+button,input{font:inherit}.shell{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:40px 0 72px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.55fr);border-top:8px solid var(--green);overflow:hidden}.hero-main{padding:34px}.eyebrow{margin:0;color:var(--green);font-weight:800}.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.08;margin:10px 0 18px;letter-spacing:0}.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.states{display:grid;background:#eef3ee}.state{padding:26px;border-left:1px solid var(--line)}.state strong{display:block;color:var(--blue);margin-bottom:6px}.state.goal strong{color:var(--red)}
+.section{margin-top:18px;padding:24px}.section h2{font-size:23px;margin:0 0 16px;letter-spacing:0}.progress-row{display:flex;align-items:center;gap:14px;margin-top:18px}.progress{height:10px;flex:1;background:#e4e8e3;overflow:hidden}.progress>div{height:100%;width:0;background:var(--green);transition:width .2s}.progress-copy{min-width:110px;text-align:right;font-weight:800}
+.win{margin-top:18px;padding:20px 24px;border-left:6px solid var(--yellow);background:#fff}.win strong{color:#765b00}.stage-tabs,.phase-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.stage-tab,.phase-tab{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 13px;cursor:pointer;white-space:nowrap}.stage-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}.phase-tab.active{background:#eaf2f8;color:#174f7f;border-color:var(--blue)}
+.stage-detail{margin-top:14px;display:grid;grid-template-columns:90px minmax(0,1fr);gap:20px;padding:22px;background:#fbfcfa;border:1px solid var(--line)}.stage-index{width:64px;height:64px;display:grid;place-items:center;background:var(--yellow);font-size:24px;font-weight:900}.duration{color:var(--blue);font-weight:800}.stage-detail h3{font-size:26px;line-height:1.2;margin:3px 0 10px}.evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.evidence>div{padding:14px;border-left:4px solid var(--green);background:#fff}.evidence>div:last-child{border-left-color:var(--red)}
+.task-list{display:grid;gap:10px;margin-top:14px}.task{display:grid;grid-template-columns:auto 1fr;gap:11px;align-items:start;padding:13px;border:1px solid var(--line);background:#fff}.task input{width:19px;height:19px;margin-top:4px;accent-color:var(--green)}.task.done .task-title{text-decoration:line-through;color:var(--muted)}.task-meta{display:block;color:var(--muted);font-size:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.tree-list{display:grid;gap:9px}.tree-item{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}.tree-item b{width:28px;height:28px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:13px}.deliverables{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.deliverable{padding:16px;border-top:4px solid var(--blue);background:#fff;border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.deliverable:nth-child(3n+2){border-top-color:var(--green)}.deliverable:nth-child(3n){border-top-color:var(--yellow)}
+.method-list{display:flex;flex-wrap:wrap;gap:8px}.method{padding:7px 11px;background:#edf3ef;border:1px solid #c8d8ce}.review-toggle{border:0;background:var(--blue);color:#fff;padding:10px 14px;cursor:pointer}.review{display:none;margin-top:14px}.review.open{display:block}.review li{margin:8px 0}ul{padding-left:20px}
+@media(max-width:760px){.shell{width:min(100% - 22px,1120px);padding-top:18px}.hero,.two-col{grid-template-columns:1fr}.states{grid-template-columns:1fr 1fr}.state{border-left:0;border-top:1px solid var(--line)}.stage-detail{grid-template-columns:1fr}.evidence,.deliverables{grid-template-columns:1fr}.hero h1{font-size:36px}}
+@media print{body{background:#fff}.shell{width:100%;padding:0}.panel{break-inside:avoid}.stage-tabs,.phase-tabs{overflow:visible}.review{display:block}}
+
+body{overflow-wrap:anywhere}.next{display:flex;gap:12px;align-items:center;margin-top:12px}.next button{flex:none;color:white;background:var(--green);border:0;padding:8px 16px;cursor:pointer}.next button:disabled{background:var(--muted);cursor:default}
+#effort,#storageStatus{color:#52615a;font-size:14px}.stage-tabs,.phase-tabs{flex-wrap:wrap}.stage-tab,.phase-tab{max-width:100%;white-space:normal}.task{cursor:pointer}.task input{flex-shrink:0}
+@media(max-width:480px){.section,.hero-main,.stage-detail,.win,.state{padding:16px}.states{grid-template-columns:1fr}.hero h1{font-size:30px}.progress-copy{min-width:auto}}
+.backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.backup button{font-size:14px;color:var(--green);border:1px solid var(--green);background:white;padding:7px 12px;cursor:pointer}
+.backup small{color:#52615a}#backupStatus:not(:empty){display:block;margin-top:6px}
+@media print{.backup,#backupStatus,#storageStatus{display:none}}
+</style>
+</head>
+<body><main class="shell" id="app"></main>
+<script id="learning-plan-data" type="application/json">__DATA__</script>
+<script>
+const plan=JSON.parse(document.getElementById('learning-plan-data').textContent);const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numbered=items=>items.map((item,index)=>`<div class="tree-item"><b>${index+1}</b><span>${esc(item)}</span></div>`).join('');
+app.innerHTML=`<header class="hero panel"><div class="hero-main"><p class="eyebrow">个性化学习成长地图</p><h1>${esc(plan.title)}</h1><div class="meta"><span>${esc(plan.learner)}</span><span>${esc(plan.time_budget)}</span></div><div class="progress-row"><div class="progress"><div id="globalBar"></div></div><div class="progress-copy" aria-live="polite" id="globalProgress">0 / 0</div></div></div><div class="states"><div class="state"><strong>起点</strong>${esc(plan.start_state)}</div><div class="state goal"><strong>终点</strong>${esc(plan.goal_state)}</div></div></header><section class="win"><strong>今天的小胜利</strong><br>${esc(plan.today_win)}
+<div class="next"><button id="next" type="button">下一项</button><span id="nextTitle"></span></div>
+<small id="storageStatus" role="status"></small>
+<div class="backup">
+  <button type="button" id="exportProgress">导出进度</button>
+  <button type="button" id="importProgress">导入进度</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+  <small>仅在本机读取，合并同一计划的已完成项。</small>
+</div><small id="backupStatus" role="status"></small></section>
+<section class="panel section"><h2>学习诊断</h2><div class="tree-list">${numbered(plan.diagnosis)}</div><p><strong>方法组合：</strong>${plan.methodologies.map(esc).join(' · ')}</p></section>
+<section class="panel section"><h2>成长路线</h2><div class="stage-tabs" id="stageTabs"></div><div id="stageDetail"></div></section>
+<section class="panel section"><h2>全周期行动卡</h2><div class="phase-tabs" id="phaseTabs"></div><div class="progress-row"><div class="progress"><div id="phaseBar"></div></div><div class="progress-copy" id="phaseProgress">0 / 0</div></div><p id="effort"></p><div class="task-list" id="taskList"></div></section>
+<section class="two-col"><div class="panel section"><h2>知识树</h2><div class="tree-list">${numbered(plan.knowledge_tree)}</div></div><div class="panel section"><h2>任务树</h2><div class="tree-list">${numbered(plan.task_tree)}</div></div></section>
+<section class="panel section"><h2>成果展台</h2><div class="deliverables">${plan.final_deliverables.map(x=>`<div class="deliverable">${esc(x)}</div>`).join('')}</div></section>
+<section class="panel section"><h2>学习装备</h2><div class="method-list">${plan.toolbelt.map(x=>`<span class="method">${esc(x)}</span>`).join('')}</div></section>
+<section class="panel section"><h2>通关标准</h2><div class="tree-list">${numbered(plan.validation_standards)}</div></section>
+<section class="panel section"><h2>复盘与升级</h2><button class="review-toggle" aria-expanded="false" aria-controls="review" id="reviewToggle" type="button">显示复盘问题</button><div class="review" id="review"><p><strong>每日：</strong>${esc(plan.review_questions.daily)}</p><p><strong>每周：</strong>${esc(plan.review_questions.weekly)}</p><ul>${plan.review_rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></section>
+`;
+const byId = id => document.getElementById(id);
+const storageKey = 'learning-path:v3:__PROGRESS_KEY__';
+const groups = plan.action_groups;
+const linked = Boolean(groups[0].phase_id);
+const tasks = groups.flatMap((g, gi) => g.tasks.map((task, ti) => ({
+  ...task, gi, ti, id: gi + '-' + ti
+})));
+const saved = new Set();
+let activeStage = 0, activePhase = 0;
+try {
+  const ids = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  if (Array.isArray(ids)) tasks.forEach(t => { if (ids.includes(t.id)) saved.add(t.id); });
+} catch {
+  byId('storageStatus').textContent = '进度读取失败，本次从空白记录开始。';
+}
+function selectButton(container, index) {
+  [...byId(container).children].forEach((button, i) => {
+    button.classList.toggle('active', i === index);
+    button.setAttribute('aria-pressed', String(i === index));
+  });
+}
+function renderStage() {
+  selectButton('stageTabs', activeStage);
+  const p = plan.phases[activeStage];
+  byId('stageDetail').innerHTML = `<article class="stage-detail">
+    <div class="stage-index">${activeStage+1}</div>
+    <div><div class="duration">${esc(p.duration)}</div><h3>${esc(p.title)}</h3>
+    <p><strong>解锁能力：</strong>${esc(p.ability)}</p><p><strong>核心任务：</strong>${p.tasks.map(esc).join(' · ')}</p>
+    <div class="evidence"><div><strong>本站作品</strong><br>${esc(p.deliverable)}</div>
+    <div><strong>通关标准</strong><br>${esc(p.pass_criteria)}</div></div></div></article>`;
+}
+function progress(name, list) {
+  const done = list.filter(t => saved.has(t.id)).length;
+  byId(name+'Bar').style.width = (done/list.length*100)+'%';
+  byId(name+'Progress').textContent = `${done} / ${list.length} 项`;
+}
+function updateProgress() {
+  progress('global', tasks);
+  progress('phase', tasks.filter(t => t.gi === activePhase));
+  const next = tasks.find(t => !saved.has(t.id));
+  byId('next').disabled = !next;
+  byId('nextTitle').textContent = next
+    ? `${groups[next.gi].label} · ${next.title}（${next.minutes} 分钟）`
+    : '行动卡已完成，请对照通关标准复测作品。';
+}
+function showGroup(index) {
+  activePhase = index;
+  const group = groups[index];
+  if (linked) activeStage = plan.phases.findIndex(p => p.id === group.phase_id);
+  renderStage();
+  selectButton('phaseTabs', activePhase);
+  const list = tasks.filter(t => t.gi === index);
+  const total = list.reduce((sum, t) => sum + t.minutes, 0);
+  const budget = group.budget_minutes ? ` / 可用 ${group.budget_minutes}` : '';
+  byId('effort').textContent = `第 ${group.start_day}–${group.end_day} 天 · 计划 ${total}${budget} 分钟`;
+  byId('taskList').innerHTML = list.map(t => `<label class="task ${saved.has(t.id)?'done':''}">
+    <input type="checkbox" data-id="${t.id}" ${saved.has(t.id)?'checked':''}>
+    <span><strong class="task-title">${esc(t.title)}</strong>
+    <span class="task-meta">${t.minutes} 分钟 · 产出：${esc(t.output)} · 检查：${esc(t.check)}</span></span></label>`).join('');
+  updateProgress();
+}
+function buttons(container, labels, cls, select) {
+  labels.forEach((label, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = cls;
+    button.textContent = label;
+    button.addEventListener('click', () => select(index));
+    byId(container).append(button);
+  });
+}
+buttons('stageTabs', plan.phases.map((p,i) => `${i+1}. ${p.title}`), 'stage-tab', i => {
+  activeStage = i;
+  if (linked) showGroup(groups.findIndex(g => g.phase_id === plan.phases[i].id));
+  else renderStage();
+});
+buttons('phaseTabs', groups.map(g => g.label), 'phase-tab', showGroup);
+byId('taskList').addEventListener('change', event => {
+  const box = event.target;
+  if (box.checked) saved.add(box.dataset.id);
+  else saved.delete(box.dataset.id);
+  box.closest('.task').classList.toggle('done', box.checked);
+  updateProgress();
+  byId('backupStatus').textContent = '';
+  persistProgress();
+});
+function persistProgress() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify([...saved]));
+    byId('storageStatus').textContent = '进度已保存在此浏览器。';
+  } catch {
+    byId('storageStatus').textContent = '浏览器无法保存，进度仅本次有效。';
+  }
+}
+byId('exportProgress').addEventListener('click', () => {
+  const snapshot = JSON.stringify({version: 1, plan: storageKey, completed: [...saved]});
+  const href = URL.createObjectURL(new Blob([snapshot], {type: 'application/json'}));
+  const link = document.createElement('a');
+  link.href = href;
+  link.download = 'learning-progress-' + storageKey.slice(-8) + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 30000);
+});
+byId('importProgress').addEventListener('click', () => byId('importFile').click());
+byId('importFile').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const status = byId('backupStatus');
+  status.textContent = '';
+  let snapshot;
+  try {
+    if (file.size > Math.max(65536, tasks.length * 32)) throw Error('file too large');
+    snapshot = JSON.parse(await file.text());
+  } catch {
+    status.textContent = '读取失败，请选择由成长地图导出的 JSON 进度文件。';
+    return;
+  }
+  if (snapshot?.version !== 1 || snapshot.plan !== storageKey) {
+    status.textContent = '此文件不属于当前计划或版本，进度未更改。';
+    return;
+  }
+  const known = new Set(tasks.map(task => task.id));
+  if (!Array.isArray(snapshot.completed) || snapshot.completed.some(id => !known.has(id))) {
+    status.textContent = '备份包含无效任务，进度未更改。';
+    return;
+  }
+  const before = saved.size;
+  snapshot.completed.forEach(id => saved.add(id));
+  showGroup(activePhase);
+  persistProgress();
+  status.textContent = `已合并进度，新增 ${saved.size - before} 项，共完成 ${saved.size} 项。`;
+});
+byId('next').addEventListener('click', () => {
+  const next = tasks.find(t => !saved.has(t.id));
+  if (!next) return;
+  showGroup(next.gi);
+  byId('taskList').querySelectorAll('input')[next.ti].focus();
+});
+byId('reviewToggle').addEventListener('click', event => {
+  const open = byId('review').classList.toggle('open');
+  event.currentTarget.setAttribute('aria-expanded', String(open));
+  event.currentTarget.textContent = open ? '收起复盘问题' : '显示复盘问题';
+});
+showGroup(0);
+</script></body></html>

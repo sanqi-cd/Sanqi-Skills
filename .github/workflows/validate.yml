@@ -26,8 +26,8 @@ jobs:
       - name: Compile Python helpers
         run: python3 -m compileall -q scripts */scripts
 
-      - name: Install image validation dependency
-        run: python3 -m pip install --disable-pip-version-check -r xhs-image-text-generator/requirements.txt
+      - name: Install image and package validation dependencies
+        run: python3 -m pip install --disable-pip-version-check -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7"
 
       - name: Test helpers
         run: python3 -m unittest discover -s tests -v

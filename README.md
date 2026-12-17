@@ -51,6 +51,18 @@
 
 ---
 
+## 🧪 试用示例
+
+| 想完成的任务 | 可以这样问 |
+|---|---|
+| [学习路径](./examples/learning-path-designer/data-analyst-transition/growth-map.html) | 我会单表 SQL，每周只能练两次各 35 分钟。四周后要用两张表做订单报告，帮我安排练习和验收。 |
+| [论文解读](./paper-explainer/references/quality-rubric.md) | 表 2 的准确率从 78% 到 81%，训练量也翻倍了。能把改进归因于新损失函数吗？ |
+| [构建技能](./skill-builder/references/design-patterns.md) | 把会议决策提取做成可移植技能，区分提议和决定，别发通知。 |
+| [小红书图文](./examples/xhs-image-text-generator/ai-morning-workflow/cards.html) | 给刚接手项目的运营做六页周会汇报卡片，导出 PNG，假设案例注明来源。 |
+| [播客笔记](./youtube-podcast-to-md/references/output_format.md) | 只用本地 VTT 生成中文对话稿，保留嘉宾更正的数字与实际时间点。 |
+
+HTML 示例下载后可离线打开。学习进度由当前浏览器保存。小红书文字卡导出另需 Playwright 和 Chromium，详见[交付说明](./xhs-image-text-generator/references/delivery.md)。
+
 ## ✅ 质量保证
 
 每个 Skill 都包含统一的仓库元数据、Codex 客户端入口、触发案例和输出案例。仓库会在每次 push 和 Pull Request 时自动检查：
@@ -63,7 +75,7 @@
 本地完整验证：
 
 ```bash
-python3 -m pip install -r xhs-image-text-generator/requirements.txt
+python3 -m pip install -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7"
 python3 -m unittest discover -s tests -v
 npm ci --ignore-scripts
 npm run test:dom
@@ -71,6 +83,8 @@ python3 scripts/validate_repository.py
 ```
 
 CI 会运行学习地图的 DOM 交互测试，但它不验证真实浏览器视觉排版；评测数据结构之外的模型输出评测和真实客户端触发也不在 CI 中。运行方法与边界见 [评测说明](./docs/evaluations.md)。质量门槛与贡献规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+[逐项优化方案与验收记录](./docs/skill-optimization-plan.md)
 
 ---
 

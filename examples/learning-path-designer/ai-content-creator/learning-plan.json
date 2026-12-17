@@ -49,23 +49,23 @@
     }
   ],
   "action_groups": [
-    {"label": "第 1 周", "start_day": 1, "end_day": 7, "tasks": [
+    {"label": "第 1 周", "start_day": 1, "end_day": 7, "phase_id": "positioning", "budget_minutes": 420, "tasks": [
       {"title": "整理受众原话和场景", "minutes": 60, "output": "10 条原话与 3 个高频场景", "check": "原话来自真实留言、访谈或社群记录"},
       {"title": "筛选优先选题", "minutes": 60, "output": "20 条问题及 5 个候选选题", "check": "每题写清人群、场景、收益和证据来源"}
     ]},
-    {"label": "第 2 周", "start_day": 8, "end_day": 14, "tasks": [
-      {"title": "建立主题资料包", "minutes": 60, "output": "3 份资料包", "check": "每个关键事实可追溯到原始来源"},
+    {"label": "第 2 周", "start_day": 8, "end_day": 14, "phase_id": "research", "budget_minutes": 420, "tasks": [
+      {"title": "分三次建立主题资料包", "minutes": 180, "output": "3 份资料包", "check": "每个关键事实可追溯到原始来源"},
       {"title": "制作核验清单和大纲", "minutes": 60, "output": "核验模板及 1 篇大纲", "check": "随机抽查 5 个事实均可回溯"}
     ]},
-    {"label": "第 3 周", "start_day": 15, "end_day": 21, "tasks": [
+    {"label": "第 3 周", "start_day": 15, "end_day": 21, "phase_id": "production", "budget_minutes": 420, "tasks": [
       {"title": "固化生产模板", "minutes": 60, "output": "大纲、初稿和编辑提示词", "check": "换一个选题仍可独立复用"},
-      {"title": "发布两篇不同结构的内容", "minutes": 60, "output": "2 篇已发布作品与耗时记录", "check": "保留每步返工原因"}
+      {"title": "分两轮写作、校对并发布两篇内容", "minutes": 240, "output": "2 篇已发布作品与耗时记录", "check": "保留每步返工原因"}
     ]},
-    {"label": "第 4 周", "start_day": 22, "end_day": 28, "tasks": [
-      {"title": "发布并比较两篇内容", "minutes": 60, "output": "第 3、4 篇作品与数据表", "check": "按标题、开头和结构记录观察"},
+    {"label": "第 4 周", "start_day": 22, "end_day": 28, "phase_id": "iteration", "budget_minutes": 420, "tasks": [
+      {"title": "分两轮发布并比较两篇内容", "minutes": 240, "output": "第 3、4 篇作品与数据表", "check": "按标题、开头和结构记录观察"},
       {"title": "整理个人内容 SOP", "minutes": 60, "output": "从选题到发布的操作清单", "check": "可照清单重跑一篇内容"}
     ]},
-    {"label": "第 29-30 天", "start_day": 29, "end_day": 30, "tasks": [
+    {"label": "第 29-30 天", "start_day": 29, "end_day": 30, "phase_id": "iteration", "budget_minutes": 120, "tasks": [
       {"title": "完成月度复盘", "minutes": 60, "output": "复盘报告与下月 3 个实验", "check": "每个改进动作可验证且有时间窗口"}
     ]}
   ],

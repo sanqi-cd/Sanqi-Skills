@@ -18,19 +18,10 @@ import argparse
 import sys
 import json
 import os
-import re
 import subprocess
-import shutil
-import importlib.util
-
-
-def _get_ytdlp_cmd() -> list:
-    """Prefer yt-dlp installed in the interpreter running this script."""
-    if importlib.util.find_spec("yt_dlp") is not None:
-        return [sys.executable, "-m", "yt_dlp"]
-    if shutil.which("yt-dlp"):
-        return ["yt-dlp"]
-    return []
+import tempfile
+import time
+from fetch_transcript import _get_ytdlp_cmd, canonical_url, extract_video_id, fetch_meta_with_ytdlp, segments_to_text
 
 
 def ensure_ytdlp():
@@ -56,11 +47,11 @@ def download_audio(url: str, output_dir: str) -> str:
     print("  正在下载音频（仅音频流，不下载视频）……")
     result = subprocess.run(
         ytdlp_cmd + [
-            "-f", "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
+            "--ignore-config", "-f", "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
             "-o", output_template,
             "--extract-audio",
             "--audio-format", "wav",
-            "--no-playlist",
+            "--no-playlist", "--",
             url
         ],
         capture_output=True, text=True, timeout=600  # 10 分钟超时
@@ -68,11 +59,6 @@ def download_audio(url: str, output_dir: str) -> str:
 
     if result.returncode != 0:
         print(f"  下载失败: {result.stderr}")
-        # 尝试查找任何已下载的音频文件
-        for ext in ["wav", "m4a", "webm", "mp3", "opus"]:
-            candidate = os.path.join(output_dir, f"audio.{ext}")
-            if os.path.exists(candidate):
-                return candidate
         sys.exit(3)
 
     # 查找输出文件
@@ -165,86 +151,6 @@ def init_whisper():
         sys.exit(2)
 
 
-def format_time(seconds: float) -> str:
-    """将秒数转为 MM:SS 或 HH:MM:SS 格式"""
-    s = int(seconds)
-    h, m, s = s // 3600, (s % 3600) // 60, s % 60
-    if h > 0:
-        return f"{h:02d}:{m:02d}:{s:02d}"
-    return f"{m:02d}:{s:02d}"
-
-
-def segments_to_text(segments: list) -> str:
-    """将字幕片段列表转为文本，与 fetch_transcript.py 格式一致"""
-    lines = []
-    last_ts_mark = -30
-
-    for seg in segments:
-        start = seg.get("start", 0)
-        text = seg.get("text", "").strip()
-        if not text:
-            continue
-
-        if (start - last_ts_mark) >= 30:
-            lines.append(f"\n[TS:{format_time(start)}]")
-            last_ts_mark = start
-
-        lines.append(text)
-
-    return "\n".join(lines).lstrip("\n")
-
-
-def extract_video_id(url: str) -> str:
-    """从 URL 中提取 YouTube video_id"""
-    patterns = [
-        r"(?:v=|youtu\.be/|embed/)([a-zA-Z0-9_-]{11})",
-        r"^([a-zA-Z0-9_-]{11})$"
-    ]
-    for p in patterns:
-        m = re.search(p, url)
-        if m:
-            return m.group(1)
-    return ""
-
-
-def fetch_meta_with_ytdlp(url: str) -> dict:
-    """用 yt-dlp 获取视频元数据"""
-    ytdlp_cmd = _get_ytdlp_cmd()
-    if not ytdlp_cmd:
-        print("错误：未找到 yt-dlp，请确认已安装: python3 -m pip install yt-dlp")
-        sys.exit(2)
-
-    try:
-        result = subprocess.run(
-            ytdlp_cmd + ["--dump-json", "--no-download", url],
-            capture_output=True, text=True, timeout=30
-        )
-    except FileNotFoundError:
-        print("错误：未找到 yt-dlp，请确认已安装: python3 -m pip install yt-dlp")
-        sys.exit(2)
-    except subprocess.TimeoutExpired:
-        print("错误：yt-dlp 执行超时，请检查网络连接")
-        sys.exit(3)
-
-    if result.returncode != 0:
-        print(f"警告：yt-dlp 获取元数据失败: {result.stderr.strip()}")
-        return {
-            "title": "未知标题", "channel": "", "duration": 0,
-            "url": url, "video_id": "", "upload_date": "", "description": ""
-        }
-
-    data = json.loads(result.stdout)
-    return {
-        "title": data.get("title", "未知标题"),
-        "channel": data.get("channel", data.get("uploader", "未知频道")),
-        "duration": data.get("duration", 0),
-        "upload_date": data.get("upload_date", ""),
-        "description": (data.get("description", "") or "")[:500],
-        "url": url,
-        "video_id": data.get("id", "")
-    }
-
-
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Whisper 离线转录 YouTube 视频，输出 transcript_raw.txt 和 transcript_meta.json"
@@ -263,7 +169,7 @@ def parse_args():
 def main():
     args = parse_args()
 
-    url = args.url
+    url = canonical_url(args.url)
     output_dir = args.output_dir
     language = args.language
     model_name = args.model
@@ -274,11 +180,9 @@ def main():
 
     print(f"[1/4] 正在获取视频信息……")
     video_id = extract_video_id(url)
-    if not video_id:
-        print(f"错误：无法从 URL 中提取视频 ID: {url}")
-        sys.exit(1)
 
     meta = fetch_meta_with_ytdlp(url)
+    meta["video_id"] = video_id
     meta["transcript_source"] = f"Whisper 离线转录（{whisper_backend}）"
     meta["transcript_available"] = True
     meta["transcript_language_requested"] = language
@@ -292,26 +196,26 @@ def main():
         print(f"  ⚠ 视频较长（{duration_min} 分钟），Whisper 转录可能需要 10-30 分钟")
 
     print(f"\n[2/4] 正在下载音频……")
-    audio_path = download_audio(url, output_dir)
-    file_size_mb = os.path.getsize(audio_path) / (1024 * 1024)
-    print(f"  ✓ 音频已下载: {audio_path} ({file_size_mb:.1f} MB)")
+    with tempfile.TemporaryDirectory(dir=output_dir, prefix="audio-") as tmp:
+        try:
+            audio_path = download_audio(url, tmp)
+        except subprocess.TimeoutExpired:
+            raise SystemExit("音频下载超时，未转写")
+        print(f"  ✓ 音频已下载: {os.path.getsize(audio_path) / (1024 * 1024):.1f} MB")
+        print(f"[3/4] 正在 Whisper 转录（{whisper_backend}）……")
+        transcribe_start = time.monotonic()
+        transcribe = (transcribe_with_faster_whisper if whisper_backend == "faster-whisper"
+                      else transcribe_with_openai_whisper)
+        segments, detected_language = transcribe(audio_path, language, model_name)
 
-    print(f"\n[3/4] 正在 Whisper 转录（{whisper_backend}）……")
-    transcribe_start = __import__('time').time()
-
-    if whisper_backend == "faster-whisper":
-        segments, detected_language = transcribe_with_faster_whisper(audio_path, language, model_name)
-    else:
-        segments, detected_language = transcribe_with_openai_whisper(audio_path, language, model_name)
-
-    elapsed = __import__('time').time() - transcribe_start
+    elapsed = time.monotonic() - transcribe_start
     print(f"  ✓ 转录完成，共 {len(segments)} 段，耗时 {elapsed:.0f} 秒")
     if segments:
         print(f"  平均每段 {elapsed/len(segments):.1f} 秒")
     if detected_language:
         print(f"  检测语言: {detected_language}")
 
-    if not segments:
+    if not segments or not segments_to_text(segments):
         print("错误：转录未返回任何片段")
         sys.exit(3)
 
@@ -322,22 +226,15 @@ def main():
         f.write(raw_text)
     print(f"  ✓ 原始文本已保存: {raw_path} ({len(raw_text)} 字符)")
 
-    # 清理临时音频文件
-    try:
-        os.remove(audio_path)
-        print(f"  ✓ 临时音频文件已清理")
-    except OSError:
-        pass
-
     print(f"\n[4/4] 保存元数据……")
     meta["segment_count"] = len(segments)
-    meta["transcript_language"] = detected_language or language
+    meta["transcript_language"] = detected_language or (language if language != "auto" else "unknown")
     meta_path = os.path.join(output_dir, "transcript_meta.json")
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     print(f"  ✓ 元数据已保存: {meta_path}")
 
-    print("\n✅ 完成！下一步: python clean_transcript.py transcript_raw.txt")
+    print("\n✅ 完成！下一步: python3 clean_transcript.py transcript_raw.txt")
 
 
 if __name__ == "__main__":

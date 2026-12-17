@@ -1,6 +1,6 @@
 interface:
   display_name: "YouTube 播客笔记器"
-  short_description: "将长视频字幕整理为中文 Markdown 笔记"
-  default_prompt: "使用 $youtube-podcast-to-md 提取这个 YouTube 视频的字幕，并生成带时间戳溯源的中文 Markdown 笔记。"
+  short_description: "从视频或已有字幕整理中文摘要与对话稿，逐条核对来源和时间戳"
+  default_prompt: "使用 $youtube-podcast-to-md 把这期访谈整理成中文 Markdown，标明字幕来源和关键时间点，保留分歧与不确定处。"
 policy:
   allow_implicit_invocation: true

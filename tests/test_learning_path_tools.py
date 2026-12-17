@@ -102,6 +102,27 @@ class LearningPathToolsTest(unittest.TestCase):
             render_growth_map.validate_plan(plan),
         )
 
+    def test_checks_phase_order_and_action_budget(self):
+        plan = sample_plan()
+        for group, phase in zip(plan["action_groups"], plan["phases"]):
+            group.update(phase_id=phase["id"], budget_minutes=30)
+        self.assertEqual(render_growth_map.validate_plan(plan), [])
+        plan["action_groups"][0]["budget_minutes"] = 29
+        plan["action_groups"][1]["phase_id"] = "phase-3"
+        errors = render_growth_map.validate_plan(plan)
+        self.assertTrue(any("exceeds budget" in error for error in errors))
+        self.assertTrue(any("in order" in error for error in errors))
+
+    def test_template_preserves_special_text_and_separates_progress(self):
+        plan = sample_plan()
+        plan["title"] = "__DATA__ </script> & <b>"
+        output = render_growth_map.render(plan)
+        self.assertEqual(validate_growth_map.validate_html(output), [])
+        plan["action_groups"][0]["tasks"][0]["title"] = "new exercise"
+        def key(html):
+            return html.split("const storageKey = ")[1].split(";")[0]
+        self.assertNotEqual(key(output), key(render_growth_map.render(plan)))
+
     def test_cli_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

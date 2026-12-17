@@ -51,6 +51,18 @@ The default URL follows `main` for the newest version. For stable behavior, repl
 
 ---
 
+## 🧪 Try a workflow
+
+| Task | Example request |
+|---|---|
+| [Learning map](./examples/learning-path-designer/data-analyst-transition/growth-map.html) | I know single-table SQL. Plan two 35-minute sessions a week for four weeks to build an order report across two tables. |
+| [Paper analysis](./paper-explainer/references/quality-rubric.md) | Accuracy rose from 78% to 81% in Table 2, but training data doubled. Can we attribute the gain to the new loss? |
+| [Skill design](./skill-builder/references/design-patterns.md) | Package meeting decision extraction as a portable skill. Separate proposals from decisions and send no notifications. |
+| [RedNote carousel](./examples/xhs-image-text-generator/ai-morning-workflow/cards.html) | Create six PNG cards for a new project lead preparing a weekly progress update. Label hypothetical examples. |
+| [Podcast notes](./youtube-podcast-to-md/references/output_format.md) | Use only my local VTT to create a Chinese dialogue transcript. Preserve corrections and timestamps. |
+
+Download the HTML examples to open them offline. Map progress stays in the current browser. Text card export uses Playwright and Chromium. See the [delivery guide](./xhs-image-text-generator/references/delivery.md).
+
 ## ✅ Quality Gates
 
 Every skill includes consistent repository metadata, Codex client metadata, trigger cases, and output cases. Each push and pull request checks:
@@ -63,7 +75,7 @@ Every skill includes consistent repository metadata, Codex client metadata, trig
 Run the complete local verification:
 
 ```bash
-python3 -m pip install -r xhs-image-text-generator/requirements.txt
+python3 -m pip install -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7"
 python3 -m unittest discover -s tests -v
 npm ci --ignore-scripts
 npm run test:dom
@@ -71,6 +83,8 @@ python3 scripts/validate_repository.py
 ```
 
 CI tests growth map DOM interactions, but not visual layout in a real browser. It checks eval dataset structure; it does not run model outputs or verify actual client activation. See the [evaluation guide](./docs/evaluations.md) for the optional model-backed workflow and its limits, and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution rules.
+
+[Optimization plan and verification results (Chinese)](./docs/skill-optimization-plan.md)
 
 ---
 

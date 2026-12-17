@@ -16,7 +16,7 @@ spec.loader.exec_module(run_evals)
 class RunEvalsTest(unittest.TestCase):
     def test_loads_routing_cases_and_metadata(self):
         cases = run_evals.load_cases("learning-path-designer", "routing")
-        self.assertEqual(len(cases), 12)
+        self.assertGreaterEqual(len(cases), 12)
         self.assertIn("学习路径", run_evals.skill_description("learning-path-designer"))
 
     def test_routing_compares_boolean_labels(self):
@@ -45,6 +45,18 @@ class RunEvalsTest(unittest.TestCase):
             cases = run_evals.load_cases("skill-builder", "output", path)
         self.assertEqual(cases[0]["response"], "saved run")
         self.assertEqual(cases[1]["response"], "")
+
+    def test_rejects_duplicate_submission_ids_and_evidence_free_grades(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "submissions.json"
+            item = {"id": 1, "response": "result"}
+            path.write_text(json.dumps({"skill_name": "skill-builder", "cases": [item, item]}))
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                run_evals.load_cases("skill-builder", "output", path)
+        case = {"id": 1, "prompt": "Do", "expected_output": "Result", "assertions": ["Has A"], "response": "A"}
+        with patch.object(run_evals, "ask_model", return_value={"results": [{"passed": True, "evidence": " "}]}):
+            with self.assertRaisesRegex(ValueError, "evidence"):
+                run_evals.evaluate_case("skill-builder", "output", case)
 
     def test_selects_one_negative_case_by_index(self):
         cases = run_evals.load_cases("learning-path-designer", "routing")

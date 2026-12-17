@@ -17,7 +17,7 @@ Thanks for helping improve Sanqi Skills. Keep contributions focused on a concret
 Run before opening a pull request:
 
 ```bash
-python3 -m pip install -r xhs-image-text-generator/requirements.txt
+python3 -m pip install -r xhs-image-text-generator/requirements.txt "PyYAML>=6,<7"
 python3 scripts/sync_readme.py
 python3 -m unittest discover -s tests -v
 npm ci --ignore-scripts

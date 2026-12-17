@@ -1,7 +1,7 @@
 interface:
   display_name: "个性化学习路径设计师"
-  short_description: "按目标、基础和场景设计学习路径"
-  default_prompt: "使用 $learning-path-designer 帮我为一个具体学习目标设计可执行、可验证、可复盘的学习路径。"
+  short_description: "按基础与可用时间安排练习，用可勾选的成长地图追踪作品和进度"
+  default_prompt: "使用 $learning-path-designer 根据我的目标、基础和时间预算安排学习路径，给我可验收的作品、今天的第一步和成长地图。"
 
 policy:
   allow_implicit_invocation: true

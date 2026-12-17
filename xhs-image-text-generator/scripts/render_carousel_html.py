@@ -7,6 +7,7 @@ import argparse
 import html
 import json
 import re
+from math import ceil
 from pathlib import Path
 
 
@@ -25,6 +26,12 @@ def validate_carousel(data: dict) -> list[str]:
         for key in ("background", "foreground", "accent"):
             if not isinstance(visual.get(key), str) or not HEX.fullmatch(visual[key]):
                 errors.append(f"visual_system.{key} must be a six-digit hex color")
+        if not isinstance(visual.get("style"), str) or not visual["style"].strip():
+            errors.append("visual_system.style must be a non-empty string")
+        if not errors:
+            dark, light = sorted(luminance(visual[key]) for key in ("background", "foreground"))
+            if (light + .05) / (dark + .05) < 4.5:
+                errors.append("increase foreground/background contrast to at least 4.5:1")
     pages = data.get("pages")
     if not isinstance(pages, list) or not 6 <= len(pages) <= 10:
         errors.append("pages must contain 6-10 items")
@@ -34,19 +41,23 @@ def validate_carousel(data: dict) -> list[str]:
         if not isinstance(page, dict):
             errors.append(f"page {index} must be an object")
             continue
-        if page.get("number") != index:
+        if type(page.get("number")) is not int or page["number"] != index:
             errors.append(f"page {index}.number must be {index}")
         role = page.get("role")
-        if not isinstance(role, str) or not role:
+        if not isinstance(role, str) or not role.strip():
             errors.append(f"page {index}.role must be a non-empty string")
         else:
             roles.append(role)
+        if index == 1 and role != "cover":
+            errors.append("page 1 must be the cover")
+        if not isinstance(page.get("source_note", ""), str):
+            errors.append(f"page {index}.source_note must be a string")
         for key, limit in (("title", 28), ("subtitle", 44), ("visual_note", 120)):
             value = page.get(key, "")
             if not isinstance(value, str):
                 errors.append(f"page {index}.{key} must be a string")
-            elif key == "title" and not value.strip():
-                errors.append(f"page {index}.title must not be empty")
+            elif key in {"title", "visual_note"} and not value.strip():
+                errors.append(f"page {index}.{key} must not be empty")
             elif len(value) > limit:
                 errors.append(f"page {index}.{key} exceeds {limit} characters")
         bullets = page.get("bullets", [])
@@ -56,6 +67,8 @@ def validate_carousel(data: dict) -> list[str]:
             errors.append(f"page {index}.bullets contain an invalid item")
     if roles and roles.count("cover") != 1:
         errors.append("pages must contain exactly one cover role")
+    if any(role in {"cta", "summary"} for role in roles[:-1]):
+        errors.append("reserve cta or summary for the final page")
     if roles and roles[-1] not in {"cta", "summary"}:
         errors.append("last page role must be cta or summary")
     if "TODO" in json.dumps(data, ensure_ascii=False):
@@ -63,24 +76,50 @@ def validate_carousel(data: dict) -> list[str]:
     return errors
 
 
+def luminance(color: str) -> float:
+    channels = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+    linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
+    return sum(weight * value for weight, value in zip((.2126, .7152, .0722), linear))
+
+
+ROLE_NAMES = {
+    "cover": "封面", "pain": "常见困扰", "overview": "方法总览",
+    "step": "动手练习", "example": "举个例子", "content": "正文",
+    "warning": "注意事项", "summary": "重点回顾", "cta": "现在试试",
+}
+
+
 def render(data: dict) -> str:
-    esc = lambda value: html.escape(str(value))
+    esc = html.escape
     visual = data["visual_system"]
+    total = len(data["pages"])
     cards = []
     for page in data["pages"]:
-        bullets = "".join(f"<li>{esc(item)}</li>" for item in page.get("bullets", []))
-        source = f'<div class="source">来源：{esc(page["source_note"])}</div>' if page.get("source_note") else ""
+        number, role = page["number"], page["role"]
+        name = ROLE_NAMES.get(role, role)
+        bullets = page.get("bullets", [])
+        lines = sum(ceil(len(item) / 17) for item in bullets)
+        size = " compact" if lines > 4 or len(page["title"]) > 19 else ""
+        style = role if role in ROLE_NAMES else "content"
+        title = "<br>".join(esc(part) for part in page["title"].splitlines())
+        items = "".join(f"<li>{esc(item)}</li>" for item in bullets)
+        source = f'<div class="source">来源 · {esc(page["source_note"])}</div>' if page.get("source_note") else ""
+        pattern = ('<div class="motif" aria-hidden="true"><i></i><i></i><i></i></div>'
+                   if role == "cover" and not bullets and not size else "")
         cards.append(
-            f'<article class="card role-{esc(page["role"])}">'
-            f'<div class="top"><span>{page["number"]:02d}</span><span>{esc(data["topic"])}</span></div>'
-            f'<div class="content"><div class="role">{esc(page["role"])}</div><h1>{esc(page["title"])}</h1>'
-            f'<p class="subtitle">{esc(page.get("subtitle", ""))}</p><ul>{bullets}</ul></div>'
-            f'{source}<div class="foot">{esc(data["audience"])}</div></article>'
+            f'<article class="card role-{style}{size}">'
+            f'<div class="top"><span>{esc(data["topic"])}</span><span>{number:02d} / {total:02d}</span></div>'
+            f'<div class="content"><div class="role">{esc(name)}</div><h1>{title}</h1>'
+            f'<p class="subtitle">{esc(page.get("subtitle", ""))}</p><ol>{items}</ol>{pattern}</div>'
+            f'{source}<div class="foot"><span>{esc(data["audience"])}</span>'
+            f'<div class="track"><i style="width:{number/total:.2%}"></i></div></div></article>'
         )
-    return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(data['topic'])}</title>
-<style>
-:root{{--bg:{visual['background']};--fg:{visual['foreground']};--accent:{visual['accent']}}}*{{box-sizing:border-box}}body{{margin:0;background:#d9ddd9;color:var(--fg);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;letter-spacing:0}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;padding:24px}}.card{{container-type:inline-size;position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--bg);padding:7%;display:flex;flex-direction:column;border-top:18px solid var(--accent)}}.top,.foot{{display:flex;justify-content:space-between;font-size:clamp(11px,3.2cqw,16px);font-weight:700}}.content{{margin:auto 0}}.role{{color:var(--accent);font-size:clamp(12px,3.4cqw,18px);font-weight:800;text-transform:uppercase}}h1{{font-size:clamp(30px,10.5cqw,58px);line-height:1.12;margin:16px 0;letter-spacing:0;overflow-wrap:anywhere}}.subtitle{{font-size:clamp(16px,5cqw,28px)}}ul{{padding-left:1.2em;font-size:clamp(15px,4.4cqw,24px);line-height:1.5}}li{{margin:.42em 0}}.source{{font-size:12px;border-top:1px solid currentColor;padding-top:8px;margin-bottom:12px}}.role-cover{{border-top-width:48px}}@media print{{body{{background:#fff}}main{{display:block;padding:0}}.card{{width:1080px;height:1350px;break-after:page}}}}@media(max-width:500px){{main{{padding:10px;gap:10px}}}}
-</style></head><body><main>{''.join(cards)}</main></body></html>"""
+    variables = f"--bg:{visual['background']};--fg:{visual['foreground']};--accent:{visual['accent']}"
+    css = (Path(__file__).resolve().parents[1] / "assets/cards.css").read_text(encoding="utf-8")
+    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{esc(data["topic"])}</title>\n<style>:root{{{variables}}}\n{css}</style></head>'
+            f'<body><main>{"".join(cards)}</main></body></html>\n')
 
 
 def main() -> int:

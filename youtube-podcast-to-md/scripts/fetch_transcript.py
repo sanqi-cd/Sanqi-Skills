@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import importlib.util
+from urllib.parse import parse_qs, urlsplit
 
 
 def _get_ytdlp_cmd() -> list:
@@ -58,47 +59,24 @@ def fetch_with_transcript_api(video_id: str) -> tuple:
         api = YouTubeTranscriptApi()
         transcript_list = api.list(video_id)
 
-        # 优先级 1：手动英文字幕
-        try:
-            t = transcript_list.find_manually_created_transcript(['en', 'en-US', 'en-GB'])
-            if t is not None:
-                segments = t.fetch()
-                if segments:
-                    return segments, "手动英文字幕", "en"
-        except Exception:
-            pass  # 无手动字幕时可能抛出异常
+        def rank(track):
+            language = (track.language_code or "").lower().split("-")[0]
+            return language != "en", bool(getattr(track, "is_generated", False))
 
-        # 优先级 2：自动生成英文字幕
-        try:
-            t = transcript_list.find_generated_transcript(['en', 'en-US', 'en-GB'])
-            if t is not None:
-                segments = t.fetch()
-                if segments:
-                    return segments, "自动生成英文字幕", "en"
-        except Exception:
-            pass
-
-        # 优先级 3：遍历所有可用字幕，优先其余英文变体，再退回任意语言
-        available_transcripts = list(transcript_list)
-
-        for t in available_transcripts:
-            lang = (getattr(t, 'language_code', '') or '').lower()
-            if lang.startswith("en"):
-                try:
-                    segments = t.fetch()
-                except Exception:
-                    continue
-                if segments:
-                    return segments, f"字幕（语言：{lang}）", lang
-
-        for t in available_transcripts:
-            lang = getattr(t, 'language_code', '') or ''
+        last_error = None
+        for track in sorted(transcript_list, key=rank):
             try:
-                segments = t.fetch()
-            except Exception:
+                segments = track.fetch()
+            except Exception as exc:
+                last_error = exc
                 continue
-            if segments:
-                return segments, f"字幕（语言：{lang}）", lang
+            if segments and segments_to_text(segments):
+                lang = track.language_code or "unknown"
+                kind = "自动生成" if getattr(track, "is_generated", False) else "手动"
+                label = "英文字幕" if lang == "en" else f"字幕（语言：{lang}）"
+                return segments, kind + label, lang
+        if last_error is not None:
+            return None, f"字幕轨读取失败: {last_error}", None
 
     except Exception as e:
         error_msg = str(e)
@@ -118,7 +96,7 @@ def fetch_meta_with_ytdlp(url: str) -> dict:
 
     try:
         result = subprocess.run(
-            ytdlp_cmd + ["--dump-json", "--no-download", url],
+            ytdlp_cmd + ["--ignore-config", "--no-playlist", "--dump-json", "--no-download", "--", url],
             capture_output=True, text=True, timeout=30
         )
     except FileNotFoundError:
@@ -135,7 +113,13 @@ def fetch_meta_with_ytdlp(url: str) -> dict:
             "url": url, "video_id": "", "upload_date": "", "description": ""
         }
 
-    data = json.loads(result.stdout)
+    try:
+        data = json.loads(result.stdout)
+        if not isinstance(data, dict):
+            raise ValueError("invalid metadata object")
+    except ValueError as exc:
+        print(f"警告：无法解析视频元数据: {exc}")
+        data = {}
     return {
         "title": data.get("title", "未知标题"),
         "channel": data.get("channel", data.get("uploader", "未知频道")),
@@ -158,12 +142,12 @@ def format_time(seconds: float) -> str:
 
 def segments_to_text(segments: list) -> str:
     """
-    将字幕片段列表转为文本，每隔约 30 秒插入时间戳标记 [TS:MM:SS]
+    将字幕片段列表转为文本，每个新起始秒插入时间戳标记 [TS:MM:SS]
     时间戳标记供后续 clean_transcript.py 分块使用
     支持 dict 和 FetchedTranscriptSnippet 两种类型
     """
     lines = []
-    last_ts_mark = -30
+    last_ts_mark = -1
 
     for seg in segments:
         # 兼容 dict 和 dataclass 两种类型
@@ -177,9 +161,9 @@ def segments_to_text(segments: list) -> str:
         if not text:
             continue
 
-        if (start - last_ts_mark) >= 30:
+        if int(start) != last_ts_mark:
             lines.append(f"\n[TS:{format_time(start)}]")
-            last_ts_mark = start
+            last_ts_mark = int(start)
 
         lines.append(text)
 
@@ -188,23 +172,46 @@ def segments_to_text(segments: list) -> str:
 
 def extract_video_id(url: str) -> str:
     """从 YouTube URL 中提取 video_id"""
-    patterns = [
-        r"(?:v=|youtu\.be/|embed/)([a-zA-Z0-9_-]{11})",
-        r"^([a-zA-Z0-9_-]{11})$"
-    ]
-    for p in patterns:
-        m = re.search(p, url)
-        if m:
-            return m.group(1)
-    return ""
+    value = url.strip()
+    if re.fullmatch(r"[a-zA-Z0-9_-]{11}", value):
+        return value
+    try:
+        parsed = urlsplit(value if "://" in value else "https://" + value)
+        host = parsed.hostname
+    except ValueError:
+        return ""
+    if parsed.scheme not in {"http", "https"} or parsed.username is not None:
+        return ""
+    parts = parsed.path.strip("/").split("/")
+    if host in {"youtu.be", "www.youtu.be"} and len(parts) == 1:
+        candidate = parts[0]
+    elif host in {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
+                  "www.youtube-nocookie.com", "youtube-nocookie.com"}:
+        if parts == ["watch"]:
+            values = parse_qs(parsed.query).get("v", [])
+            candidate = values[0] if len(values) == 1 else ""
+        elif len(parts) == 2 and parts[0] in {"shorts", "live", "embed"}:
+            candidate = parts[1]
+        else:
+            return ""
+    else:
+        return ""
+    return candidate if re.fullmatch(r"[a-zA-Z0-9_-]{11}", candidate) else ""
+
+
+def canonical_url(url: str) -> str:
+    video_id = extract_video_id(url)
+    if not video_id:
+        raise SystemExit("链接解析失败：请提供有效的单个 YouTube 视频链接或 11 位视频 ID")
+    return f"https://www.youtube.com/watch?v={video_id}"
 
 
 def main():
     if len(sys.argv) < 2:
-        print("用法: python fetch_transcript.py <YouTube URL> [输出目录]")
+        print("用法: python3 fetch_transcript.py <YouTube URL> [输出目录]")
         sys.exit(1)
 
-    url = sys.argv[1]
+    url = canonical_url(sys.argv[1])
     output_dir = sys.argv[2] if len(sys.argv) > 2 else "."
 
     # 检查依赖
@@ -215,13 +222,9 @@ def main():
 
     print(f"[1/3] 正在解析视频信息……")
     video_id = extract_video_id(url)
-    if not video_id:
-        print(f"错误：无法从 URL 中提取视频 ID: {url}")
-        print("请提供有效的 YouTube 链接（如 https://www.youtube.com/watch?v=xxx）")
-        sys.exit(1)
-
     # 获取元数据
     meta = fetch_meta_with_ytdlp(url)
+    meta["video_id"] = video_id
     print(f"  标题: {meta['title']}")
     print(f"  频道: {meta['channel']}")
     duration_min = meta['duration'] // 60 if meta['duration'] else 0
@@ -233,10 +236,10 @@ def main():
     print(f"\n[2/3] 正在获取字幕……")
     segments, source, language_code = fetch_with_transcript_api(video_id)
 
-    if not segments:
+    raw_text = segments_to_text(segments) if segments else ""
+    if not raw_text:
         print(f"  ✗ 无法获取字幕: {source}")
-        print("  → 请尝试运行 Whisper 兜底脚本，例如：")
-        print(f"    python3 fetch_with_whisper.py '{url}' . --language auto")
+        meta["transcript_error"] = source if not segments else "empty transcript"
         meta["transcript_source"] = "none"
         meta["transcript_available"] = False
         meta["transcript_language"] = None
@@ -258,7 +261,6 @@ def main():
         meta["transcript_language"] = language_code
 
         # 生成原始文本（含时间戳标记）
-        raw_text = segments_to_text(segments)
         raw_path = os.path.join(output_dir, "transcript_raw.txt")
         with open(raw_path, "w", encoding="utf-8") as f:
             f.write(raw_text)
@@ -271,9 +273,12 @@ def main():
     print(f"  ✓ 元数据已保存: {meta_path}")
 
     if meta.get("transcript_available"):
-        print("\n✅ 完成！下一步: python clean_transcript.py transcript_raw.txt")
+        print("\n✅ 完成！下一步: python3 clean_transcript.py transcript_raw.txt")
     else:
-        print("\n⚠ 未获取到字幕；如已安装 Whisper，可继续运行兜底脚本。")
+        print("\n⚠ 未获取到字幕。检查 transcript_error 和音频访问条件后再决定能否转写。")
+
+    return 0 if meta["transcript_available"] else 4
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
